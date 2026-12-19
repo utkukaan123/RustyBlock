@@ -2,7 +2,7 @@
 
 TR-Bu program kurulu olduğu makinedeye bir minecraft sunucusu kurar, sunucu sürümü maksimum oyuncu sayısı gibi ayarlamalar yapılabilmektedir. Sunucuya lokal ağ veya playit tünelleriyle genel ağdan erişim sağlayabilirsiniz. şimdilik sadece Türkçe ve İngilizce dil desteği bulunmaktadır. Yakında programın tamamen Android de çalışacak bir versiyonuda çıkacaktır.
 
-Not:Uygulama içerisinde ygulama ismi olarak "Block Craft" yazmaktadır bir sonraki (v2.0) sürümünde bu hata düzeltilecektir ve uygulama ilk olarak v1.9 sürümünde yayına alınmıştır
+Not:Uygulama içerisinde uygulama ismi olarak "Block Craft" yazmaktadır bir sonraki (v2.0) sürümünde bu hata düzeltilecektir ve uygulama ilk olarak v1.9 sürümünde yayına alınmıştır
 
 EN-This program sets up a Minecraft server on the machine it is installed on, allowing settings such as the server version and maximum player count. You can access the server over a local network or the public internet via playit tunnels. Only Turkish and English language support are available for now. A version that runs natively on Android will also be released soon.
 
