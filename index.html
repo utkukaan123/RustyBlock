@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RustyBlock Server Panel</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#14171a;color:#eef1f3;font:15px Inter,"Segoe UI",system-ui,sans-serif}
+header{height:80px;display:flex;align-items:center;gap:18px;padding:0 32px;border-bottom:1px solid #22272b;background:#121518}
+header b{font-size:21px;display:block}small,.muted{color:#858d94}
+header small{letter-spacing:1px;font-size:12px}.right{margin-left:auto;display:flex;gap:24px;align-items:center}
+.layout{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 80px)}
+nav{border-right:1px solid #22272b;background:#121518;padding-top:36px;display:flex;flex-direction:column}
+nav a{padding:0 32px;height:55px;display:flex;align-items:center;gap:22px;cursor:pointer;color:#cfd4d8;font-size:16px}
+nav a i{width:24px;text-align:center;font-style:normal;color:#858d94;font-size:20px}
+nav a.on{background:#142520;color:#35c77a}nav a.on i{color:#35c77a}
+nav p{margin-top:auto;padding:32px;color:#6f777e;font-size:12px;letter-spacing:1px;line-height:1.7}
+main{padding:52px 35px;min-width:0}
+.hero{display:flex;align-items:center;gap:30px;margin-bottom:52px;flex-wrap:wrap}
+.cube{width:122px;height:124px;background:#1c2024;border-radius:12px;display:grid;place-items:center}
+h1{font-size:36px}.tags{font-family:monospace;color:#858d94;margin:10px 0 14px;letter-spacing:1px}
+.badge{display:inline-block;background:#16291f;color:#35c77a;border-radius:10px;padding:8px 18px;margin-right:10px;text-transform:capitalize}
+.badge.off{background:#23272b;color:#9aa2a9}
+.stat{border-left:1px solid #262b30;padding:12px 60px;min-height:108px}.stat:first-of-type{margin-left:auto}
+.stat div{font-size:34px;margin-top:10px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:30px}
+.card{background:#171b1e;border:1px solid #252a2f;border-radius:10px;padding:28px;min-width:0}
+h2{font-size:19px;font-weight:600;margin-bottom:4px}
+.gauges{display:flex;justify-content:space-around;margin:36px 0;flex-wrap:wrap;gap:20px}
+.gauge{display:flex;align-items:center;gap:24px}
+.ring{width:126px;height:126px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#2fbf71 calc(var(--p)*1%),#22272b 0)}
+.ring span{width:106px;height:106px;border-radius:50%;background:#171b1e;display:grid;place-items:center;font-size:34px;color:#278a57}
+.gauge strong{font-size:36px;font-weight:500;display:block}
+svg text{fill:#858d94;font-size:12px}
+.ev{display:grid;grid-template-columns:10px 56px 1fr auto;gap:14px;padding:18px 0;border-bottom:1px solid #22272b}
+.dot{width:10px;height:10px;border-radius:50%;background:#2fbf71;margin-top:5px}.green{color:#35c77a}
+button{background:#2fbf71;border:0;border-radius:10px;padding:9px 20px;color:#07130c;font-weight:600;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.lang{position:relative}#langBtn{background:#1c2024;color:#eef1f3;border:1px solid #2b3136;font-weight:500;padding:7px 14px}
+.menu{position:absolute;right:0;top:44px;background:#171b1e;border:1px solid #252a2f;border-radius:10px;padding:6px;min-width:150px;z-index:9;display:none}.menu.on{display:block}
+.menu button{display:block;width:100%;background:none;color:#eef1f3;text-align:left;font-weight:500;padding:9px 12px;border-radius:7px}.menu button:hover,.menu button.cur{background:#142520;color:#35c77a}
+.sm{padding:4px 12px;font-size:13px;margin-left:12px}
+input,select{background:#101315;border:1px solid #2b3136;color:#eef1f3;border-radius:8px;padding:10px;width:100%}
+label{display:block;margin:16px 0 6px}label input[type=checkbox]{width:auto;margin-right:8px}
+pre{height:55vh;overflow:auto;background:#101315;padding:16px;border-radius:8px;margin:14px 0;font-size:13px;white-space:pre-wrap}
+#msg2,#msg4{margin-top:12px}#msg{margin-top:10px;color:#e8b44c}.page{display:none}.page.on{display:block}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}.stat,.stat:first-of-type{margin:0;border:0;padding:0 30px 0 0}}
+@media(max-width:700px){.layout{grid-template-columns:1fr}nav{flex-direction:row;padding:0;overflow:auto}nav p{display:none}nav a{padding:0 14px;gap:8px}header{padding:0 16px}main{padding:24px 16px}}
+.card{box-shadow:0 8px 24px #0002}.profile-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.profile-row input,.profile-row select{width:auto;flex:1;min-width:130px}.profile-row button{white-space:nowrap}
+button:hover:not(:disabled){filter:brightness(1.12)}input:focus,select:focus,button:focus-visible{outline:2px solid #35c77a;outline-offset:2px}
+nav a:hover{background:#1b2422} .profile-card{margin-bottom:30px}
+.options-panel{padding:0;overflow:hidden}.option-row{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:19px 24px;border-bottom:1px solid #292f34;margin:0}
+.option-row b,.option-row small{display:block}.option-row small{margin-top:4px}.option-row select,.option-row input[type=number]{width:160px;flex-shrink:0}
+.option-row input[type=checkbox]{appearance:none;width:42px;height:24px;border-radius:20px;background:#394149;position:relative;padding:0;cursor:pointer;flex-shrink:0}
+.option-row input[type=checkbox]:checked{background:#2fbf71}.option-row input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff}.option-row input[type=checkbox]:checked::after{left:21px}
+.panel-actions{padding:18px 24px}.section-heading{margin:24px 0 12px;color:#aab4bc;font-size:14px;letter-spacing:1px;text-transform:uppercase}
+</style></head><body>
+<header>
+  <img src="__LOGO__" width="42" height="42" alt="RustyBlock logo" style="border-radius:10px">
+  <div><b>RustyBlock</b><small>SERVER PANEL</small></div>
+  <div class="right"><span id="top"></span>
+    <div class="lang"><button id="langBtn" type="button">🌐 English ▾</button>
+      <div class="menu" id="langMenu"><button type="button" data-lang="en">English</button><button type="button" data-lang="tr">Türkçe</button></div></div>
+    <span>👤 Admin</span></div>
+</header>
+<div class="layout">
+<nav>
+  <a class="on" data-p="overview"><i>⌂</i>Overview</a>
+  <a data-p="console"><i>&gt;_</i>Console</a>
+  <a data-p="players"><i aria-hidden="true"></i>Players</a>
+  <a data-p="settings"><i>⚙</i>Settings</a>
+  <a data-p="serversPage" id="serversNav"><i>▤</i>Servers</a>
+  <a data-p="installPage" id="installNav"><i>＋</i>Install server</a>
+  <p>SMOOTH SERVERS.<br>BETTER BUILDS.</p>
+</nav>
+<main>
+<section class="page on" id="overview">
+  <div class="hero">
+    <div class="cube"><img src="__LOGO__" width="100" height="100" alt="RustyBlock logo" style="border-radius:16px"></div>
+    <div><h1 id="serverTitle"></h1><div class="tags" id="tags"></div><span class="badge" id="badge"></span><button id="power"></button><div id="msg"></div></div>
+    <div class="stat"><span class="muted">PLAYERS</span><div id="count"></div></div>
+    <div class="stat"><span class="muted">◷ UPTIME</span><div id="uptime"></div></div>
+  </div>
+  <div class="card" style="margin-bottom:30px"><h2>Server address</h2>
+    <small>Save a connection address. Leave blank to show the local address.</small>
+    <div class="profile-row"><p id="displayAddress" class="green"></p><button type="button" id="copy">Copy</button></div>
+    <form id="addrForm" style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap">
+      <input id="addr" placeholder="Server address" style="flex:1;width:auto;min-width:180px">
+      <button>Save</button>
+    </form></div>
+  <div class="grid">
+    <div class="card"><h2>Resource Usage</h2><small>Real-time server performance</small>
+      <div class="gauges">
+        <div class="gauge"><div class="ring" id="cpuR"><span>▦</span></div><div><small>CPU</small><strong id="cpu"></strong><small id="cpuS"></small></div></div>
+        <div class="gauge"><div class="ring" id="ramR"><span>▤</span></div><div><small>RAM</small><strong id="ram"></strong><small id="ramS"></small></div></div>
+      </div>
+      <small>RAM usage, last 6 minutes</small><svg id="chart" viewBox="0 0 640 200" width="100%"></svg>
+    </div>
+    <div class="card"><h2>Recent Activity</h2><small>Latest server events</small><div id="events"></div></div>
+  </div>
+</section>
+<section class="page card" id="console"><h2>Console</h2><pre id="log"></pre>
+  <form id="cmdForm"><input id="cmd" placeholder="Type a command (e.g. say hello) and press Enter" autocomplete="off"></form></section>
+<section class="page" id="players">
+  <div class="card" style="margin-bottom:30px"><h2>Operators</h2>
+    <small>The server must be running to change operators.</small>
+    <form id="opForm" style="display:flex;gap:12px;margin:16px 0;flex-wrap:wrap">
+      <input id="opName" placeholder="Player name" maxlength="16" style="flex:1;width:auto;min-width:180px">
+      <button>Make operator</button><button type="button" id="deopBtn">Remove operator</button>
+    </form><div id="ops"></div></div>
+  <div class="card"><h2>Online players</h2><div id="list"></div></div></section>
+<section class="page" id="settings"><h2>Server settings</h2>
+  <small>Stop the server first. Changes apply the next time it starts.</small>
+  <form id="props" class="card options-panel" style="margin-top:18px;padding:0">
+    <label class="option-row"><span><b>Max players</b><small>Maximum concurrent players.</small></span><input name="max_players" type="number" min="1" max="1000" required></label>
+    <label class="option-row"><span><b>Game mode</b><small>Every player joins in this mode.</small></span><select name="gamemode"><option value="survival">survival</option><option value="creative">creative</option><option value="adventure">adventure</option><option value="spectator">spectator</option></select></label>
+    <label class="option-row"><span><b>Difficulty</b><small>World difficulty.</small></span><select name="difficulty"><option value="peaceful">peaceful</option><option value="easy">easy</option><option value="normal">normal</option><option value="hard">hard</option></select></label>
+    <label class="option-row"><span><b>View distance</b><small>Number of chunks sent to players.</small></span><input name="view_distance" type="number" min="2" max="32" required></label>
+    <label class="option-row"><span><b>PvP</b><small>Allow players to damage each other.</small></span><input type="checkbox" name="pvp"></label>
+    <label class="option-row"><span><b>Cracked mode (online-mode off)</b><small data-i="crackedWarn" style="line-height:1.6">Players without a purchased account can join. Switching this changes player identities.</small></span><input type="checkbox" name="cracked"></label>
+    <div class="panel-actions"><button id="propsSave">Save settings</button></div>
+  </form><div id="msg4" class="muted"></div>
+  <p style="margin-top:28px"><button type="button" id="updateServer">Update current server</button></p>
+  <p style="margin-top:12px"><button onclick="if(confirm(t('Stop the server and close the app?')))window.chrome.webview.postMessage('exit')">Exit application</button></p>
+</section>
+<section class="page" id="serversPage">
+  <div class="card"><h2>Servers</h2><small>Each server has its own files and control panel.</small>
+    <div id="serverList" style="display:grid;gap:12px;margin-top:20px"></div>
+    <button type="button" id="createServer" style="margin-top:20px">Create server</button>
+  </div>
+</section>
+<section class="page card" id="installPage">
+  <h2>Install / update server</h2>
+  <small>Java is downloaded automatically during installation (it can take a minute). Stop the server first. Going back to an older version can corrupt your world, so back up the server folder.</small>
+  <form id="install">
+    <label id="serverNameRow">Server name<input name="name" maxlength="48" placeholder="Server name" required></label>
+    <label>Server type<select name="type"><option>Paper</option><option>Fabric</option><option>Vanilla</option></select></label>
+    <label>Paper contact email or URL<input name="contact" placeholder="Email or project URL (Paper only)"></label>
+    <label>Minecraft version<select name="version" required></select></label><small id="verErr"></small>
+    <label>RAM (GB)<input name="ram" type="number" min="1" max="64" required></label>
+    <label id="playerLimitRow">Max players<input name="max_players" type="number" min="1" max="1000" value="20" required></label>
+    <label><input type="checkbox" name="eula" required><span data-i="eula">I accept the <a class="green" href="https://aka.ms/MinecraftEULA" target="_blank">Minecraft EULA</a></span></label>
+    <p><button style="margin-top:18px">Install</button></p>
+  </form><div id="msg2" class="muted"></div>
+</section>
+</main></div>
+<script>
+const TOKEN="__TOKEN__", $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let S, filled=false, listed=false;
+let lang="en";try{lang=localStorage.getItem("lang")}catch{}
+const pageParams=new URLSearchParams(location.search);
+if(["tr","en"].includes(pageParams.get("lang")))lang=pageParams.get("lang");
+if(lang!=="tr"&&lang!=="en")lang=(navigator.language||"").toLowerCase().startsWith("tr")?"tr":"en";
+const D=new Map(Object.entries({
+"PLAYERS":"OYUNCULAR",
+"Servers":"Sunucular","Create server":"Sunucu oluştur","Server name":"Sunucu adı","Each server has its own files and control panel.":"Her sunucunun kendi dosyaları ve kontrol paneli vardır.","Open server":"Sunucuyu aç","Update current server":"Mevcut sunucuyu güncelle","Install server":"Sunucu oluştur","Difficulty":"Zorluk","World difficulty.":"Dünya zorluğu.","View distance":"Görüş mesafesi","Number of chunks sent to players.":"Oyunculara gönderilen chunk sayısı.","Maximum concurrent players.":"Aynı anda bağlanabilen oyuncu sayısı.","PvP":"PvP","Allow players to damage each other.":"Oyuncuların birbirine hasar vermesine izin ver.","peaceful":"barışçıl","easy":"kolay","normal":"normal","hard":"zor",
+"Server profiles":"Sunucu profilleri","Open a separate panel for each server.":"Her sunucu için ayrı panel aç.","Open profile":"Profili aç","Create profile":"Profil oluştur","Profile name":"Profil adı","Game port":"Oyun portu","Server address":"Sunucu adresi","Save a connection address. Leave blank to show the local address.":"Bağlantı adresini kaydet. Boş bırakırsan yerel adres gösterilir.","Server type":"Sunucu türü","Paper contact email or URL":"Paper iletişim e-postası veya adresi","Email or project URL (Paper only)":"E-posta veya proje adresi (yalnızca Paper)","Server IP":"Sunucu IP si",
+"SERVER PANEL":"SUNUCU PANELİ","👤 Admin":"👤 Yönetici","Overview":"Genel Bakış","Console":"Konsol","Players":"Oyuncular","Settings":"Ayarlar",
+"SMOOTH SERVERS.":"AKICI SUNUCULAR.","BETTER BUILDS.":"DAHA İYİ YAPILAR.","👥 PLAYERS":"👥 OYUNCULAR","◷ UPTIME":"◷ ÇALIŞMA SÜRESİ",
+"playit.gg Tunnel":"playit.gg Tüneli",'Create a "Minecraft Java" tunnel to 127.0.0.1:25565 on playit.gg, then paste the address here.':'playit.gg üzerinde 127.0.0.1:25565 için bir "Minecraft Java" tüneli oluştur, sonra adresi buraya yapıştır.',
+"Save":"Kaydet","Copy":"Kopyala","Resource Usage":"Kaynak Kullanımı","Real-time server performance":"Anlık sunucu performansı","RAM usage, last 6 minutes":"RAM kullanımı, son 6 dakika",
+"Recent Activity":"Son Etkinlik","Latest server events":"Son sunucu olayları","Operators":"Operatörler","The server must be running to change operators.":"Operatörleri değiştirmek için sunucu çalışıyor olmalı.",
+"Make operator":"Operatör yap","Remove operator":"Operatörlüğü kaldır","Online players":"Çevrimiçi oyuncular","Server settings":"Sunucu ayarları",
+"Stop the server first. Changes apply the next time it starts.":"Önce sunucuyu durdur. Değişiklikler sunucu bir sonraki açılışında geçerli olur.",
+"Max players":"Maksimum oyuncu","Game mode":"Oyun modu","survival":"hayatta kalma","creative":"yaratıcı","adventure":"macera","spectator":"izleyici",
+"Every player joins in this mode.":"Her oyuncu bu modda katılır.","Cracked mode (online-mode off)":"Cracked mod (online-mode kapalı)","Save settings":"Ayarları kaydet",
+"Install / update server":"Sunucuyu kur / güncelle","Java is downloaded automatically during installation (it can take a minute). Stop the server first. Going back to an older version can corrupt your world, so back up the server folder.":"Java kurulum sırasında otomatik indirilir (bir dakika sürebilir). Önce sunucuyu durdur. Eski bir sürüme dönmek dünyanı bozabilir, bu yüzden server klasörünü yedekle.",
+"Minecraft version":"Minecraft sürümü","RAM (GB)":"RAM (GB)","Install":"Kur","Exit application":"Uygulamadan çık","Stop the server and close the app?":"Sunucu durdurulsun ve uygulama kapatılsın mı?",
+"Start":"Başlat","Stop":"Durdur","Start tunnel":"Tüneli başlat","Stop tunnel":"Tüneli durdur","No events yet":"Henüz olay yok","No operators yet":"Henüz operatör yok","Nobody is online":"Kimse çevrimiçi değil",
+"Remove":"Kaldır","cores":"çekirdek","Tunnel address":"Tünel adresi","Player name":"Oyuncu adı","Type a command (e.g. say hello) and press Enter":"Bir komut yaz (örn. say merhaba) ve Enter'a bas",
+"RustyBlock Server Panel":"RustyBlock Sunucu Paneli","Server":"Sunucu","online":"açık","offline":"kapalı","starting":"başlıyor","stopping":"kapanıyor","installing":"kuruluyor",
+"Panel is not reachable":"Panele ulaşılamıyor","Panel disconnected":"Panel bağlantısı kesildi","Version list could not be loaded. Check your internet, then open Settings again.":"Sürüm listesi yüklenemedi. İnternetini kontrol et, sonra Ayarlar'ı tekrar aç.",
+"Reading version list...":"Sürüm listesi okunuyor...","Java download is incomplete, try again":"Java indirmesi eksik, tekrar dene","No server file for this version":"Bu sürüm için sunucu dosyası yok",
+"Downloaded file is corrupted, try again":"İndirilen dosya bozuk, tekrar dene","Installed. You can start the server.":"Kuruldu. Sunucuyu başlatabilirsin.","Install the server first":"Önce sunucuyu kur",
+"Server is not running":"Sunucu çalışmıyor","playit.exe not found. Install it from https://playit.gg/download or copy playit.exe next to BlockCraft.exe":"playit.exe bulunamadı. https://playit.gg/download adresinden kur ya da playit.exe dosyasını BlockCraft.exe'nin yanına kopyala.",
+"Invalid player name":"Geçersiz oyuncu adı","Stop the server or wait for the current task first":"Önce sunucuyu durdur ya da mevcut işlemin bitmesini bekle","Max players must be 1-1000":"Maksimum oyuncu 1-1000 arasında olmalı",
+"Unknown game mode":"Bilinmeyen oyun modu","Settings saved. They apply the next time the server starts.":"Ayarlar kaydedildi. Sunucu bir sonraki açılışında geçerli olur.","You must accept the Minecraft EULA":"Minecraft EULA'yı kabul etmelisin",
+"RAM must be 1-64 GB, players 1-1000":"RAM 1-64 GB, oyuncu sayısı 1-1000 olmalı","Unknown action":"Bilinmeyen işlem","Forbidden. Reload the page.":"İzin verilmedi. Sayfayı yenile.","Not found":"Bulunamadı",
+"Server started":"Sunucu başladı","Server stopped":"Sunucu durdu","Server installed":"Sunucu kuruldu","Installation failed":"Kurulum başarısız","Tunnel started":"Tünel başladı",
+"Player joined":"Oyuncu katıldı","Player left":"Oyuncu ayrıldı","+1 player":"+1 oyuncu","-1 player":"-1 oyuncu","Success":"Başarılı","Error":"Hata"}));
+const R=[
+ [/^Error: ([\s\S]*)$/,m=>"Hata: "+t(m[1])],
+ [/^config\.json could not be read: ([\s\S]*)$/,m=>"config.json okunamadı: "+m[1]],
+ [/^Java (\d+)\+ is required: (.*)$/,m=>`Java ${m[1]}+ gerekli: ${m[2]}`],
+ [/^Downloading Java (\d+)\.\.\.$/,m=>`Java ${m[1]} indiriliyor...`],
+ [/^Extracting Java (\d+)\.\.\.$/,m=>`Java ${m[1]} çıkarılıyor...`],
+ [/^Downloading (.+)\.\.\.$/,m=>`${m[1]} indiriliyor...`],
+ [/^Unknown version: (.*)$/,m=>"Bilinmeyen sürüm: "+m[1]],
+ [/^Version (.*)$/,m=>"Sürüm "+m[1]],
+ [/^Exit code (.*)$/,m=>"Çıkış kodu "+m[1]],
+ [/^Server exited with code (.*)\. See Console\.$/,m=>`Sunucu ${m[1]} koduyla kapandı. Konsola bak.`]];
+const HTML={
+ eula:`<a class="green" href="https://aka.ms/MinecraftEULA" target="_blank">Minecraft EULA</a>'yı kabul ediyorum`,
+ crackedWarn:`Satın alınmış hesabı olmayan oyuncular da katılabilir. O zaman herkes istediği isimle, bir operatörün adıyla bile girebilir; bu yüzden beyaz listeyi aç (konsola <b>whitelist on</b> yaz). Bunu değiştirmek oyuncu kimliklerini değiştirir, bu yüzden mevcut oyuncular boş envanterle başlar ve operatörlüklerini kaybeder.`};
+function t(s){
+  if(lang!=="tr"||typeof s!=="string")return s;
+  if(D.has(s))return D.get(s);
+  for(const [re,f] of R){const m=re.exec(s);if(m)return f(m)}
+  return s}
+const ORIG=new WeakMap(), PH=new WeakMap(), DYN="#top,#serverTitle,#tags,#badge,#power,#msg,#msg2,#msg4,#count,#uptime,#cpu,#cpuS,#ram,#ramS,#tun,#events,#ops,#list,#log,#verErr,#langBtn,#langMenu,select[name=version]";
+function applyStatic(){
+  document.documentElement.lang=lang;document.title=t("RustyBlock Server Panel");
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){
+    const p=n.parentNode;if(p.closest("script,style,[data-i],"+DYN))continue;
+    if(!ORIG.has(n))ORIG.set(n,n.nodeValue);
+    const o=ORIG.get(n),k=o.trim();if(!k)continue;
+    n.nodeValue=lang==="tr"&&D.has(k)?o.replace(k,D.get(k)):o}
+  document.querySelectorAll("[placeholder]").forEach(e=>{if(!PH.has(e))PH.set(e,e.placeholder);e.placeholder=t(PH.get(e))});
+  document.querySelectorAll("[data-i]").forEach(e=>{if(!ORIG.has(e))ORIG.set(e,e.innerHTML);e.innerHTML=lang==="tr"?HTML[e.dataset.i]:ORIG.get(e)});
+  $("langBtn").textContent="🌐 "+(lang==="tr"?"Türkçe":"English")+" ▾";
+  document.querySelectorAll("#langMenu button").forEach(b=>b.classList.toggle("cur",b.dataset.lang===lang))}
+function setLang(l){lang=l;try{localStorage.setItem("lang",l)}catch{}applyStatic();if(S)render()}
+$("langBtn").onclick=e=>{e.stopPropagation();$("langMenu").classList.toggle("on")};
+document.addEventListener("click",e=>{if(!e.target.closest(".lang"))$("langMenu").classList.remove("on")});
+document.querySelectorAll("#langMenu button").forEach(b=>b.onclick=()=>{setLang(b.dataset.lang);$("langMenu").classList.remove("on")});
+async function loadVersions(){
+  const sel=$("install").version;
+  try{const r=await fetch("/api/versions",{headers:{"X-Token":TOKEN}});if(!r.ok)throw 0;
+    const list=await r.json(), keep=sel.value;
+    sel.innerHTML=list.map(v=>`<option>${esc(v)}</option>`).join("");
+    if(list.includes(keep))sel.value=keep;listed=true;$("verErr").textContent=""}
+  catch{$("verErr").textContent=t("Version list could not be loaded. Check your internet, then open Settings again.")}}
+function show(p){document.querySelectorAll(".page").forEach(e=>e.classList.toggle("on",e.id===p));
+  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.p===p))}
+let updating=false;
+function installForm(update){
+  updating=update;const f=$("install"),creating=!!S?.is_root&&!update;
+  $("serverNameRow").style.display=creating?"":"none";const nameField=f.elements.namedItem("name");nameField.disabled=!creating;nameField.required=creating;
+  $("installPage").querySelector("h2").textContent=t(creating?"Create server":"Install / update server");
+  if(update&&S){f.version.value=S.version;f.ram.value=S.ram;f.type.value=S.type||"Vanilla";f.max_players.value=S.max_players}
+}
+document.querySelectorAll("nav a").forEach(a=>a.onclick=()=>{
+  if(S&&!S.is_root&&["serversPage","installPage"].includes(a.dataset.p)){
+    window.chrome.webview.postMessage((a.dataset.p==="serversPage"?"servers":"create")+":"+lang);return}
+  if(a.dataset.p==="installPage")installForm(false);show(a.dataset.p);if(a.dataset.p==="settings"&&S){fillProps();if(!listed)loadVersions()}});
+$("createServer").onclick=()=>{installForm(false);show("installPage")};
+$("updateServer").onclick=()=>{installForm(true);show("installPage")};
+async function post(name,data={}){
+  try{const r=await fetch("/api/"+name,{method:"POST",headers:{"X-Token":TOKEN},body:JSON.stringify(data)});
+    const j=await r.json(); if(!r.ok){alert(t(j.error));return false}refresh();return true}
+  catch{alert(t("Panel is not reachable"));return false}}
+$("power").onclick=()=>{if(!S.installed){installForm(!S.is_root);show("installPage")}else post(S.status==="offline"?"start":"stop")};
+$("cmdForm").onsubmit=e=>{e.preventDefault();if($("cmd").value)post("command",{command:$("cmd").value});$("cmd").value=""};
+$("props").onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.cracked=!!d.cracked;d.pvp=!!d.pvp;post("settings",d)};
+$("opForm").onsubmit=e=>{e.preventDefault();post("op",{name:$("opName").value});$("opName").value=""};
+$("deopBtn").onclick=()=>{post("deop",{name:$("opName").value});$("opName").value=""};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-op],[data-deop]");if(!b)return;
+  b.dataset.op?post("op",{name:b.dataset.op}):post("deop",{name:b.dataset.deop})});
+function fillProps(){const q=$("props");q.max_players.value=S.max_players;q.gamemode.value=S.gamemode;q.cracked.checked=S.cracked;
+  q.difficulty.value=S.difficulty||"normal";q.view_distance.value=S.view_distance||10;q.pvp.checked=S.pvp!==false}
+$("install").onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.eula=!!d.eula;
+  const creating=S.is_root&&!updating;
+  if(await post(creating?"profile-create":"install",d)){e.target.reset();show(creating?"serversPage":"overview")}};
+$("addrForm").onsubmit=e=>{e.preventDefault();post("address",{address:$("addr").value})};
+$("serverList").onclick=e=>{const b=e.target.closest("[data-server]");if(!b)return;
+  if(b.dataset.server==="root")show("overview");else window.chrome.webview.postMessage("open:"+b.dataset.server+":"+lang)};
+$("copy").onclick=async()=>{const value=S&&(S.address||("127.0.0.1:"+(S.game_port||25565)));if(!value)return;
+  try{await navigator.clipboard.writeText(value);const b=$("copy");b.textContent=lang==="tr"?"Kopyalandı":"Copied";setTimeout(()=>b.textContent=t("Copy"),1500)}catch{alert(lang==="tr"?"Adres kopyalanamadı.":"Could not copy address.")}};
+function chart(h){
+  let s="";for(let v=0;v<=100;v+=25){const y=170-v*1.6;s+=`<line x1="45" x2="630" y1="${y}" y2="${y}" stroke="#23282c"/><text x="0" y="${y+4}">${v}%</text>`}
+  if(h.length>1){const pts=h.map((p,i)=>`${45+i*585/(h.length-1)},${170-p[1]*1.6}`).join(" ");
+    s+=`<polygon points="45,170 ${pts} 630,170" fill="#2fbf7122"/><polyline points="${pts}" fill="none" stroke="#2fbf71" stroke-width="2"/><text x="45" y="192">${h[0][0]}</text><text x="595" y="192">${h.at(-1)[0]}</text>`}
+  $("chart").innerHTML=s}
+function render(){
+  const s=S, on=s.status==="online", up=s.uptime, ramP=Math.min(100,Math.round(s.used/s.ram*100));
+  $("top").innerHTML=`<span class="${on?"green":"muted"}">●</span> ${t("Server")} ${esc(t(s.status))}`;
+  $("serverTitle").textContent=s.profile_name;
+  document.title=s.profile_name;
+  $("tags").textContent=`${s.type||"Vanilla"} / ${s.version}`;
+  $("badge").textContent="● "+t(s.status);$("badge").className="badge"+(on?"":" off");
+  $("power").textContent=t(!s.installed?"Install":s.status==="offline"?"Start":"Stop");
+  $("power").disabled=["installing","stopping"].includes(s.status);
+  const saved=/^Settings/.test(s.message);$("msg").textContent=t(s.message);$("msg2").textContent=saved?"":t(s.message);$("msg4").textContent=saved?t(s.message):"";
+  $("count").innerHTML=`${s.players.length} <span class="muted">/ ${+s.max_players}</span>`;
+  $("uptime").textContent=lang==="tr"?`${up/86400|0}g ${up%86400/3600|0}sa ${up%3600/60|0}dk`:`${up/86400|0}d ${up%86400/3600|0}h ${up%3600/60|0}m`;
+  $("cpu").textContent=s.cpu+"%";$("cpuS").textContent=s.cores+" "+t("cores");$("cpuR").style.setProperty("--p",s.cpu);
+  $("ram").textContent=ramP+"%";$("ramS").textContent=`${s.used.toFixed(1)} / ${s.ram.toFixed(1)} GB`;$("ramR").style.setProperty("--p",ramP);
+  $("serversNav").style.display="";
+  $("installNav").innerHTML="<i>＋</i>"+t("Install server");
+  if(s.is_root){const html=s.profiles.map(p=>`<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>${esc(p.name)}</h2><small>${esc(p.type||"Minecraft")} · ${esc(p.version||"")} · ${esc(p.game_port||"")}</small></div><button data-server="${esc(p.id)}">${t("Open server")}</button></div>`).join("");
+    const content=html||`<small>${lang==="tr"?"Henüz sunucu oluşturulmadı.":"No servers created yet."}</small>`;
+    if($("serverList").innerHTML!==content)$("serverList").innerHTML=content}
+  $("displayAddress").textContent=t("Server IP")+": "+(s.address||("127.0.0.1:"+(s.game_port||25565)));
+  chart(s.history);
+  $("events").innerHTML=s.events.map(e=>`<div class="ev"><i class="dot"></i><small>${e.time}</small><div>${esc(t(e.title))}<br><small>${esc(t(e.detail))}</small></div><small class="green">${esc(t(e.tag))}</small></div>`).join("")||`<p class="muted" style="margin-top:24px">${t("No events yet")}</p>`;
+  $("propsSave").disabled=s.status!=="offline";
+  $("ops").innerHTML=s.ops.map(n=>`<p style="margin-top:12px">★ ${esc(n)}<button class="sm" data-deop="${esc(n)}">${t("Remove")}</button></p>`).join("")||`<p class="muted">${t("No operators yet")}</p>`;
+  $("list").innerHTML=s.players.map(p=>`<p style="margin-top:14px">● ${esc(p)}${s.ops.includes(p)?"":`<button class="sm" data-op="${esc(p)}">${t("Make operator")}</button>`}</p>`).join("")||`<p class="muted" style="margin-top:14px">${t("Nobody is online")}</p>`;
+  const log=$("log"), bottom=log.scrollHeight-log.scrollTop-log.clientHeight<40;
+  log.textContent=s.logs.join("\n");if(bottom)log.scrollTop=log.scrollHeight;
+  if(!filled){fillProps();$("addr").value=s.address;const f=$("install");f.version.innerHTML=`<option>${esc(s.version)}</option>`;for(const k of ["version","ram"])f[k].value=s[k];f.type.value=s.type||"Vanilla";filled=true;
+    if(s.is_root&&pageParams.get("page")==="installPage")installForm(false);loadVersions()}}
+async function refresh(){
+  try{const r=await fetch("/api/state",{headers:{"X-Token":TOKEN}});if(r.status===403)return location.reload();S=await r.json();render()}
+  catch{$("top").textContent=t("Panel disconnected")}}
+applyStatic();
+if(["serversPage","installPage"].includes(pageParams.get("page")))show(pageParams.get("page"));
+refresh();setInterval(refresh,2000);
+</script></body></html>

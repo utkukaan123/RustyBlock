@@ -1,15 +1,17 @@
 # RustyBlock
 
-TR-Bu program kurulu olduğu makinedeye bir minecraft sunucusu kurar, sunucu sürümü maksimum oyuncu sayısı gibi ayarlamalar yapılabilmektedir. Sunucuya lokal ağ veya playit tünelleriyle genel ağdan erişim sağlayabilirsiniz. şimdilik sadece Türkçe ve İngilizce dil desteği bulunmaktadır. Yakında programın tamamen Android de çalışacak bir versiyonuda çıkacaktır.
+Windows için Minecraft sunucu yönetim uygulaması. Türkçe ve İngilizce arayüz sunar. Paper, Fabric ve Vanilla sunucuları destekler.
 
-Not:En iyi deneyim için herzaman en son sürümü kullanın, program otomatik güncellenmez
+A Windows desktop application for managing Minecraft servers. The interface supports Turkish and English, with Paper, Fabric and Vanilla options.
 
-EN-This program sets up a Minecraft server on the machine it is installed on, allowing settings such as the server version and maximum player count. You can access the server over a local network or the public internet via playit tunnels. Only Turkish and English language support are available for now. A version that runs natively on Android will also be released soon.
+## Kurulum / Installation
 
-Note: For the best experience, always use the latest version. The program does not update automatically.
+Derlenmiş Windows paketini [Releases](https://github.com/utkukaan123/RustyBlock/releases) bölümünden indirin, ZIP dosyasını ayıklayın ve RustyBlock.exe'yi çalıştırın. Microsoft Edge WebView2 Runtime gereklidir.
 
-# Kurulum/Installation
+Download the Windows package from [Releases](https://github.com/utkukaan123/RustyBlock/releases), extract it and run RustyBlock.exe. Microsoft Edge WebView2 Runtime is required.
 
-TR-Programı kurmak için indirdiğiniz zip dosyasını ayıklayıp içindeki "Rusty Block" dosyasını çalıştırmanız yeterli olacaktır.Ayrıca tünelleme için playit servisininde kurulu olması gerekmektedir.
+## Kaynaktan derleme / Build from source
 
-EN-To set up the program, simply extract the downloaded zip file and run the "Rusty Block" file inside. In addition, the playit service must also be installed for tunneling.
+Windows x64 ve .NET Framework 4.7.2 veya üzeri gereklidir. `build.bat` dosyasını çalıştırın. İlk derlemede WebView2 SDK bağımlılıkları NuGet üzerinden indirilir.
+
+On Windows x64 with .NET Framework 4.7.2 or newer, run `build.bat`. The first build downloads the WebView2 SDK dependencies from NuGet.

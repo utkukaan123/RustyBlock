@@ -1,0 +1,9 @@
+*.exe
+*.dll
+*.zip
+.webview2-package/
+window/
+server/
+profiles/
+runtime/
+config.json
