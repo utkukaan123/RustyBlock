@@ -1,17 +1,76 @@
 # RustyBlock
 
-Windows için Minecraft sunucu yönetim uygulaması. Türkçe ve İngilizce arayüz sunar. Paper, Fabric ve Vanilla sunucuları destekler.
+**Minecraft Server Manager for Windows**
 
-A Windows desktop application for managing Minecraft servers. The interface supports Turkish and English, with Paper, Fabric and Vanilla options.
+RustyBlock, Minecraft sunucularını kolayca oluşturmanı ve yönetmeni sağlayan modern bir Windows masaüstü uygulamasıdır. Kullanıcı dostu arayüzüyle tüm sunucularını tek pencereden kontrol edebilirsin.
 
-## Kurulum / Installation
+## Özellikler
 
-Derlenmiş Windows paketini [Releases](https://github.com/utkukaan123/RustyBlock/releases) bölümünden indirin, ZIP dosyasını ayıklayın ve RustyBlock.exe'yi çalıştırın. Microsoft Edge WebView2 Runtime gereklidir.
+- Modern masaüstü arayüzü
+- Türkçe ve İngilizce dil desteği
+- Paper, Fabric ve Vanilla desteği
+- Birden fazla sunucu oluşturma
+- Sunucuları tek menüden yönetme
+- Oyuncu limiti ve oyun ayarları
+- RAM miktarını belirleme
+- CPU ve RAM kullanımını görüntüleme
+- Canlı sunucu konsolu
+- Oyuncu ve operatör yönetimi
+- Otomatik Java kurulumu
 
-Download the Windows package from [Releases](https://github.com/utkukaan123/RustyBlock/releases), extract it and run RustyBlock.exe. Microsoft Edge WebView2 Runtime is required.
+## İndirme
 
-## Kaynaktan derleme / Build from source
+En güncel sürümü [Releases](https://github.com/utkukaan123/RustyBlock/releases) bölümünden indirebilirsin.
 
-Windows x64 ve .NET Framework 4.7.2 veya üzeri gereklidir. `build.bat` dosyasını çalıştırın. İlk derlemede WebView2 SDK bağımlılıkları NuGet üzerinden indirilir.
+## Kurulum
 
-On Windows x64 with .NET Framework 4.7.2 or newer, run `build.bat`. The first build downloads the WebView2 SDK dependencies from NuGet.
+1. Releases bölümünden Windows ZIP paketini indir.
+2. ZIP dosyasını ayıkla.
+3. `RustyBlock.exe` dosyasını çalıştır.
+4. **Sunucu oluştur** menüsünden sunucunu hazırla.
+5. Sunucunu başlat ve yönetmeye başla.
+
+## Sistem Gereksinimleri
+
+- Windows 10 / 11 (64-bit)
+- .NET Framework 4.7.2 veya üzeri
+- Microsoft Edge WebView2 Runtime
+- Sunucu sürümüne uygun RAM
+- Kurulum için internet bağlantısı
+
+## Kaynaktan Derleme
+
+1. Kaynak kodu indir.
+2. Proje klasörünü aç.
+3. `build.bat` dosyasını çalıştır.
+4. Derleme tamamlandığında `RustyBlock.exe` dosyasını bulabilirsin.
+
+---
+
+# English
+
+RustyBlock is a modern Windows desktop application for creating and managing Minecraft servers. Manage multiple servers from a single window with an intuitive interface.
+
+## Features
+
+- Modern desktop interface
+- Turkish and English language support
+- Paper, Fabric and Vanilla support
+- Multiple server management
+- Live server console
+- CPU and RAM monitoring
+- Player and operator management
+- Automatic Java installation
+
+## Installation
+
+1. Download the Windows ZIP from [Releases](https://github.com/utkukaan123/RustyBlock/releases).
+2. Extract the archive.
+3. Run `RustyBlock.exe`.
+4. Create your server and start managing it.
+
+## Support
+
+If you enjoy RustyBlock, consider giving the repository a star.
+
+**Developed by [utkukaan123](https://github.com/utkukaan123)**
