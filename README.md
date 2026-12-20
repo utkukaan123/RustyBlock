@@ -74,3 +74,9 @@ RustyBlock is a modern Windows desktop application for creating and managing Min
 If you enjoy RustyBlock, consider giving the repository a star.
 
 **Developed by [utkukaan123](https://github.com/utkukaan123)**
+
+
+<img width="1917" height="1047" alt="1" src="https://github.com/user-attachments/assets/d46fba58-9ffd-4001-89d1-5586dc886585" />
+
+<img width="1916" height="997" alt="2" src="https://github.com/user-attachments/assets/6f731991-6246-4e7d-9b7d-cd19e3d5e659" />
+
