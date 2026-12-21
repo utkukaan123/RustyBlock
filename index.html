@@ -12,6 +12,10 @@ header small{letter-spacing:1px;font-size:12px}.right{margin-left:auto;display:f
 nav{border-right:1px solid #22272b;background:#121518;padding-top:36px;display:flex;flex-direction:column}
 nav a{padding:0 32px;height:55px;display:flex;align-items:center;gap:22px;cursor:pointer;color:#cfd4d8;font-size:16px}
 nav a i{width:24px;text-align:center;font-style:normal;color:#858d94;font-size:20px}
+ nav a i.nav-icon{display:inline-flex;align-items:center;justify-content:center;height:26px;flex:0 0 24px}
+ nav a i.nav-icon svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ nav a:hover i.nav-icon{color:#b8e6cb}
+ nav a.on i.nav-icon{color:#35c77a}
 nav a.on{background:#142520;color:#35c77a}nav a.on i{color:#35c77a}
 nav p{margin-top:auto;padding:32px;color:#6f777e;font-size:12px;letter-spacing:1px;line-height:1.7}
 main{padding:52px 35px;min-width:0}
@@ -67,9 +71,11 @@ nav a:hover{background:#1b2422} .profile-card{margin-bottom:30px}
 <nav>
   <a class="on" data-p="overview"><i>⌂</i>Overview</a>
   <a data-p="console"><i>&gt;_</i>Console</a>
-  <a data-p="players"><i aria-hidden="true"></i>Players</a>
+  <a data-p="players"><i class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 19v-1.5a6 6 0 0 1 12 0V19zM16 5.3a3 3 0 0 1 0 5.8M17 13a5.5 5.5 0 0 1 4 5.2V19h-3"/></svg></i>Players</a>
+  <a data-p="pluginsPage" id="pluginsNav"><i class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h5V5.7a2.5 2.5 0 0 1 5 0V8h5v5h2.3a2.5 2.5 0 0 1 0 5H18v3h-5v-2.3a2.5 2.5 0 0 0-5 0V21H3z"/></svg></i>Plugins</a>
+  <a data-p="installedPluginsPage"><i class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4zM3 7v9l9 5 4-2.2M12 11v10M21 7v5M15.5 16.5l2.5 2.5 4-5"/></svg></i>Installed plugins</a>
   <a data-p="settings"><i>⚙</i>Settings</a>
-  <a data-p="serversPage" id="serversNav"><i>▤</i>Servers</a>
+  <a data-p="serversPage" id="serversNav"><i class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.1M7 17.5h.1M11 6.5h6M11 17.5h6"/></svg></i>Servers</a>
   <a data-p="installPage" id="installNav"><i>＋</i>Install server</a>
   <p>SMOOTH SERVERS.<br>BETTER BUILDS.</p>
 </nav>
@@ -123,12 +129,53 @@ nav a:hover{background:#1b2422} .profile-card{margin-bottom:30px}
   <p style="margin-top:28px"><button type="button" id="updateServer">Update current server</button></p>
   <p style="margin-top:12px"><button onclick="if(confirm(t('Stop the server and close the app?')))window.chrome.webview.postMessage('exit')">Exit application</button></p>
 </section>
+<section class="page card" id="installedPluginsPage">
+  <h2>Installed plugins</h2>
+  <small>Stop the server before deleting plugins or saving configuration files.</small>
+  <div id="installedPluginList" style="display:grid;gap:12px;margin-top:16px"></div>
+  <h2 style="margin-top:24px">Plugin configuration</h2>
+  <label>Plugin folder<select id="configFolder"></select></label>
+  <label>Configuration file<select id="configFile"></select></label>
+  <button id="loadPluginConfig" type="button">Load file</button>
+  <textarea id="pluginEditor" spellcheck="false" style="display:block;width:100%;min-height:320px;margin:14px 0;font-family:monospace"></textarea>
+  <button id="savePluginConfig" type="button">Save file</button>
+  <p id="pluginConfigMessage"></p>
+</section>
+<section class="page card" id="pluginsPage">
+  <h2>Modrinth plugins</h2>
+  <small>Browse the Modrinth plugin catalog. Installation requires a stopped Paper server.</small>
+  <p id="pluginNotice" style="display:none"></p>
+  <form id="pluginSearch" style="display:flex;gap:12px;margin:18px 0">
+    <input id="pluginQuery" placeholder="Search plugins" maxlength="100">
+    <select id="pluginSort" aria-label="Sort plugins">
+      <option value="relevance">Relevance</option><option value="downloads">Downloads</option>
+      <option value="follows">Follows</option><option value="newest">Newest</option><option value="updated">Recently updated</option>
+    </select>
+    <button>Search</button>
+  </form>
+  <div id="pluginResults" style="display:grid;gap:12px"></div>
+  <div style="display:flex;align-items:center;gap:12px;margin-top:16px">
+    <button id="pluginPrev" type="button">Previous</button><small id="pluginPageInfo"></small>
+    <button id="pluginNext" type="button">Next</button>
+  </div>
+</section>
 <section class="page" id="serversPage">
   <div class="card"><h2>Servers</h2><small>Each server has its own files and control panel.</small>
     <div id="serverList" style="display:grid;gap:12px;margin-top:20px"></div>
     <button type="button" id="createServer" style="margin-top:20px">Create server</button>
   </div>
 </section>
+<dialog id="serverDialog" class="card" style="color:inherit;max-width:440px">
+  <form id="serverDialogForm">
+    <h2 id="dialogTitle"></h2>
+    <label id="renameRow">Server name<input id="renameInput" maxlength="48"></label>
+    <p id="deleteWarning">All files, including the world, will be permanently deleted.</p>
+    <div style="display:flex;gap:12px;margin-top:18px">
+      <button id="dialogSubmit" type="submit"></button>
+      <button id="dialogCancel" type="button">Cancel</button>
+    </div>
+  </form>
+</dialog>
 <section class="page card" id="installPage">
   <h2>Install / update server</h2>
   <small>Java is downloaded automatically during installation (it can take a minute). Stop the server first. Going back to an older version can corrupt your world, so back up the server folder.</small>
@@ -136,6 +183,7 @@ nav a:hover{background:#1b2422} .profile-card{margin-bottom:30px}
     <label id="serverNameRow">Server name<input name="name" maxlength="48" placeholder="Server name" required></label>
     <label>Server type<select name="type"><option>Paper</option><option>Fabric</option><option>Vanilla</option></select></label>
     <label>Paper contact email or URL<input name="contact" placeholder="Email or project URL (Paper only)"></label>
+    <small id="paperPrivacy">Your email or URL is sent to the PaperMC API as contact information in the User-Agent.</small>
     <label>Minecraft version<select name="version" required></select></label><small id="verErr"></small>
     <label>RAM (GB)<input name="ram" type="number" min="1" max="64" required></label>
     <label id="playerLimitRow">Max players<input name="max_players" type="number" min="1" max="1000" value="20" required></label>
@@ -153,9 +201,37 @@ const pageParams=new URLSearchParams(location.search);
 if(["tr","en"].includes(pageParams.get("lang")))lang=pageParams.get("lang");
 if(lang!=="tr"&&lang!=="en")lang=(navigator.language||"").toLowerCase().startsWith("tr")?"tr":"en";
 const D=new Map(Object.entries({
+"Installed plugins":"Yüklü eklentiler","Plugin configuration":"Eklenti ayarları",
+"Stop the server before deleting plugins or saving configuration files.":"Eklenti silmeden veya ayarları kaydetmeden önce sunucuyu durdur.",
+"Plugin folder":"Eklenti klasörü","Configuration file":"Ayar dosyası","Load file":"Dosyayı aç","Save file":"Dosyayı kaydet",
+"Delete this plugin JAR? Its configuration folder will be kept.":"Eklentinin JAR dosyası silinsin mi? Ayar klasörü korunacak.",
+"No installed plugins.":"Yüklü eklenti yok.","Plugin deleted.":"Eklenti silindi.","Plugin config saved.":"Eklenti ayarları kaydedildi.",
+"Plugin file not found.":"Eklenti dosyası bulunamadı.","Plugin config not found.":"Eklenti ayar dosyası bulunamadı.",
+"Config is too large.":"Ayar dosyası çok büyük.",
+"Browse the Modrinth plugin catalog. Installation requires a stopped Paper server.":"Modrinth eklenti kataloğunu gez. Kurulum için Paper sunucusu durmuş olmalı.",
+"Relevance":"İlgililik","Downloads":"İndirmeler","Follows":"Takipler","Newest":"En yeni","Recently updated":"Son güncellenen",
+"Previous":"Önceki","Next":"Sonraki","Sort plugins":"Eklentileri sırala",
+"Plugins":"Eklentiler","Modrinth plugins":"Modrinth eklentileri",
+"Paper plugins matching this server version. Stop the server before installing.":"Bu sunucu sürümüne uygun Paper eklentileri. Kurmadan önce sunucuyu durdur.",
+"Search plugins":"Eklenti ara","Search":"Ara","Install plugin":"Eklentiyi kur","No plugins found.":"Eklenti bulunamadı.",
+"Searching...":"Aranıyor...","Plugin installed.":"Eklenti kuruldu.",
+"This server uses Vanilla or Fabric. Plugins require Paper.":"Bu sunucu Vanilla veya Fabric kullanıyor. Eklentiler için Paper gerekir.",
+"Plugins require a Paper server.":"Eklentiler için Paper sunucusu gerekir.","Search is too long.":"Arama çok uzun.",
+"Invalid plugin.":"Geçersiz eklenti.","No compatible plugin release.":"Uyumlu eklenti sürümü yok.",
+"This plugin requires dependencies. Install them manually first.":"Bu eklentinin bağımlılıkları var. Önce onları elle kur.",
+"No plugin JAR found.":"Eklenti JAR dosyası bulunamadı.","Plugin file already exists.":"Eklenti dosyası zaten var.",
+"Your email or URL is sent to the PaperMC API as contact information in the User-Agent.":"E-posta adresin veya URL, User-Agent içinde iletişim bilgisi olarak PaperMC API’sine gönderilir.",
+"Rename":"Yeniden adlandır","Delete":"Sil","Cancel":"Vazgeç",
+"All files, including the world, will be permanently deleted.":"Dünya dahil tüm dosyalar kalıcı olarak silinecek.",
+"Server name must be 1-48 characters.":"Sunucu adı 1–48 karakter olmalı.",
+"This server name is already used.":"Bu sunucu adı zaten kullanılıyor.",
+"Stop the server before deleting it.":"Silmeden önce sunucuyu durdur.",
+"Server not found.":"Sunucu bulunamadı.","Invalid server.":"Geçersiz sunucu.",
+"Deletion must be confirmed.":"Silmeyi onaylamalısın.","Server is closing.":"Sunucu kapanıyor.",
+"Server panel could not be started.":"Sunucu paneli başlatılamadı.","Server panel did not close.":"Sunucu paneli kapanmadı.",
 "PLAYERS":"OYUNCULAR",
 "Servers":"Sunucular","Create server":"Sunucu oluştur","Server name":"Sunucu adı","Each server has its own files and control panel.":"Her sunucunun kendi dosyaları ve kontrol paneli vardır.","Open server":"Sunucuyu aç","Update current server":"Mevcut sunucuyu güncelle","Install server":"Sunucu oluştur","Difficulty":"Zorluk","World difficulty.":"Dünya zorluğu.","View distance":"Görüş mesafesi","Number of chunks sent to players.":"Oyunculara gönderilen chunk sayısı.","Maximum concurrent players.":"Aynı anda bağlanabilen oyuncu sayısı.","PvP":"PvP","Allow players to damage each other.":"Oyuncuların birbirine hasar vermesine izin ver.","peaceful":"barışçıl","easy":"kolay","normal":"normal","hard":"zor",
-"Server profiles":"Sunucu profilleri","Open a separate panel for each server.":"Her sunucu için ayrı panel aç.","Open profile":"Profili aç","Create profile":"Profil oluştur","Profile name":"Profil adı","Game port":"Oyun portu","Server address":"Sunucu adresi","Save a connection address. Leave blank to show the local address.":"Bağlantı adresini kaydet. Boş bırakırsan yerel adres gösterilir.","Server type":"Sunucu türü","Paper contact email or URL":"Paper iletişim e-postası veya adresi","Email or project URL (Paper only)":"E-posta veya proje adresi (yalnızca Paper)","Server IP":"Sunucu IP si",
+ "Server address":"Sunucu adresi","Save a connection address. Leave blank to show the local address.":"Bağlantı adresini kaydet. Boş bırakırsan yerel adres gösterilir.","Server type":"Sunucu türü","Paper contact email or URL":"Paper iletişim e-postası veya adresi","Email or project URL (Paper only)":"E-posta veya proje adresi (yalnızca Paper)","Server IP":"Sunucu IP si",
 "SERVER PANEL":"SUNUCU PANELİ","👤 Admin":"👤 Yönetici","Overview":"Genel Bakış","Console":"Konsol","Players":"Oyuncular","Settings":"Ayarlar",
 "SMOOTH SERVERS.":"AKICI SUNUCULAR.","BETTER BUILDS.":"DAHA İYİ YAPILAR.","👥 PLAYERS":"👥 OYUNCULAR","◷ UPTIME":"◷ ÇALIŞMA SÜRESİ",
 "playit.gg Tunnel":"playit.gg Tüneli",'Create a "Minecraft Java" tunnel to 127.0.0.1:25565 on playit.gg, then paste the address here.':'playit.gg üzerinde 127.0.0.1:25565 için bir "Minecraft Java" tüneli oluştur, sonra adresi buraya yapıştır.',
@@ -173,7 +249,7 @@ const D=new Map(Object.entries({
 "Panel is not reachable":"Panele ulaşılamıyor","Panel disconnected":"Panel bağlantısı kesildi","Version list could not be loaded. Check your internet, then open Settings again.":"Sürüm listesi yüklenemedi. İnternetini kontrol et, sonra Ayarlar'ı tekrar aç.",
 "Reading version list...":"Sürüm listesi okunuyor...","Java download is incomplete, try again":"Java indirmesi eksik, tekrar dene","No server file for this version":"Bu sürüm için sunucu dosyası yok",
 "Downloaded file is corrupted, try again":"İndirilen dosya bozuk, tekrar dene","Installed. You can start the server.":"Kuruldu. Sunucuyu başlatabilirsin.","Install the server first":"Önce sunucuyu kur",
-"Server is not running":"Sunucu çalışmıyor","playit.exe not found. Install it from https://playit.gg/download or copy playit.exe next to BlockCraft.exe":"playit.exe bulunamadı. https://playit.gg/download adresinden kur ya da playit.exe dosyasını BlockCraft.exe'nin yanına kopyala.",
+ "Server is not running":"Sunucu çalışmıyor",
 "Invalid player name":"Geçersiz oyuncu adı","Stop the server or wait for the current task first":"Önce sunucuyu durdur ya da mevcut işlemin bitmesini bekle","Max players must be 1-1000":"Maksimum oyuncu 1-1000 arasında olmalı",
 "Unknown game mode":"Bilinmeyen oyun modu","Settings saved. They apply the next time the server starts.":"Ayarlar kaydedildi. Sunucu bir sonraki açılışında geçerli olur.","You must accept the Minecraft EULA":"Minecraft EULA'yı kabul etmelisin",
 "RAM must be 1-64 GB, players 1-1000":"RAM 1-64 GB, oyuncu sayısı 1-1000 olmalı","Unknown action":"Bilinmeyen işlem","Forbidden. Reload the page.":"İzin verilmedi. Sayfayı yenile.","Not found":"Bulunamadı",
@@ -225,16 +301,101 @@ async function loadVersions(){
 function show(p){document.querySelectorAll(".page").forEach(e=>e.classList.toggle("on",e.id===p));
   document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.p===p))}
 let updating=false;
+function updatePaperPrivacy(){
+  const paper=$("install").elements.namedItem("type").value==="Paper";
+  $("paperPrivacy").style.display=paper?"":"none";
+  $("install").elements.namedItem("contact").parentElement.style.display=paper?"":"none";
+}
+$("install").elements.namedItem("type").onchange=updatePaperPrivacy;
 function installForm(update){
   updating=update;const f=$("install"),creating=!!S?.is_root&&!update;
   $("serverNameRow").style.display=creating?"":"none";const nameField=f.elements.namedItem("name");nameField.disabled=!creating;nameField.required=creating;
   $("installPage").querySelector("h2").textContent=t(creating?"Create server":"Install / update server");
   if(update&&S){f.version.value=S.version;f.ram.value=S.ram;f.type.value=S.type||"Vanilla";f.max_players.value=S.max_players}
+  updatePaperPrivacy();
 }
 document.querySelectorAll("nav a").forEach(a=>a.onclick=()=>{
   if(S&&!S.is_root&&["serversPage","installPage"].includes(a.dataset.p)){
     window.chrome.webview.postMessage((a.dataset.p==="serversPage"?"servers":"create")+":"+lang);return}
-  if(a.dataset.p==="installPage")installForm(false);show(a.dataset.p);if(a.dataset.p==="settings"&&S){fillProps();if(!listed)loadVersions()}});
+  if(a.dataset.p==="installPage")installForm(false);show(a.dataset.p);
+  if(a.dataset.p==="pluginsPage"&&!pluginsLoaded)searchPlugins(0);
+  if(a.dataset.p==="installedPluginsPage")loadInstalledPlugins();
+  if(a.dataset.p==="settings"&&S){fillProps();if(!listed)loadVersions()}});
+let pluginsLoaded=false,pluginOffset=0,pluginTotal=0,pluginRequest=0;
+let installedPluginFolders=[],loadedPluginConfig=null,pluginConfigOriginal="";
+async function pluginGet(path){
+  const r=await fetch(path,{headers:{"X-Token":TOKEN}});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||"Panel is not reachable");return data;
+}
+function clearPluginEditor(){
+  loadedPluginConfig=null;pluginConfigOriginal="";$("pluginEditor").value="";
+  $("pluginEditor").disabled=true;$("savePluginConfig").disabled=true;
+}
+function fillPluginFiles(){
+  const folder=installedPluginFolders.find(f=>f.name===$("configFolder").value);
+  $("configFile").innerHTML=(folder?.files||[]).map(f=>`<option value="${esc(f)}">${esc(f)}</option>`).join("");
+  $("loadPluginConfig").disabled=!folder?.files.length;clearPluginEditor();
+}
+async function loadInstalledPlugins(){
+  clearPluginEditor();$("pluginConfigMessage").textContent="";
+  const list=$("installedPluginList");list.textContent=t("Searching...");
+  try{
+    const data=await pluginGet("/api/plugin-files");installedPluginFolders=data.folders;
+    list.innerHTML=data.jars.map(j=>`<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <span>${esc(j)}</span><button data-delete-plugin="${esc(j)}">${t("Delete")}</button></div>`).join("")||t("No installed plugins.");
+    $("configFolder").innerHTML=data.folders.map(f=>`<option value="${esc(f.name)}">${esc(f.name)}</option>`).join("");
+    fillPluginFiles();
+  }catch(e){list.textContent=t(e.message)}
+}
+$("installedPluginList").onclick=async e=>{
+  const b=e.target.closest("[data-delete-plugin]");if(!b)return;
+  if(!confirm(t("Delete this plugin JAR? Its configuration folder will be kept.")))return;
+  b.disabled=true;if(await post("plugin-delete",{jar:b.dataset.deletePlugin,confirmed:true}))loadInstalledPlugins();else b.disabled=false;
+};
+$("configFolder").onchange=fillPluginFiles;
+$("configFile").onchange=clearPluginEditor;
+$("loadPluginConfig").onclick=async()=>{
+  const folder=$("configFolder").value,file=$("configFile").value;if(!folder||!file)return;
+  try{
+    const data=await pluginGet("/api/plugin-config?folder="+encodeURIComponent(folder)+"&file="+encodeURIComponent(file));
+    loadedPluginConfig={folder,file};pluginConfigOriginal=data.content;$("pluginEditor").value=data.content;
+    $("pluginEditor").disabled=false;$("savePluginConfig").disabled=S?.status!=="offline";$("pluginConfigMessage").textContent="";
+  }catch(e){$("pluginConfigMessage").textContent=t(e.message)}
+};
+$("savePluginConfig").onclick=async()=>{
+  if(!loadedPluginConfig)return;
+  const content=$("pluginEditor").value;
+  if(await post("plugin-config-save",{...loadedPluginConfig,content})){
+    pluginConfigOriginal=content;$("pluginConfigMessage").textContent=t("Plugin config saved.");
+  }
+};
+$("pluginSearch").onsubmit=e=>{e.preventDefault();searchPlugins(0)};
+$("pluginSort").onchange=()=>searchPlugins(0);
+$("pluginPrev").onclick=()=>searchPlugins(Math.max(0,pluginOffset-30));
+$("pluginNext").onclick=()=>searchPlugins(pluginOffset+30);
+async function searchPlugins(offset=0){
+  const request=++pluginRequest;
+  const box=$("pluginResults");box.textContent=t("Searching...");
+  $("pluginPrev").disabled=true;$("pluginNext").disabled=true;
+  try{
+    const r=await fetch("/api/plugins?q="+encodeURIComponent($("pluginQuery").value)+"&offset="+offset+"&sort="+$("pluginSort").value,{headers:{"X-Token":TOKEN}});
+    const data=await r.json();if(!r.ok){box.textContent=t(data.error);return}
+    if(request!==pluginRequest)return;
+    pluginsLoaded=true;pluginOffset=offset;pluginTotal=Number(data.total_hits)||0;
+    box.innerHTML=data.hits.map(p=>`<div class="card" style="display:flex;gap:16px;align-items:flex-start">
+      ${p.icon_url?`<img src="${esc(p.icon_url)}" alt="" loading="lazy" style="width:64px;height:64px;object-fit:cover;border-radius:12px">`:""}
+      <div style="flex:1;min-width:0"><h2>${esc(p.title)}</h2><small>${esc(p.description)}</small>
+      <p><button data-plugin="${esc(p.project_id)}" ${S?.type!=="Paper"||S?.status!=="offline"?"disabled":""}>${t("Install plugin")}</button></p></div></div>`).join("")||t("No plugins found.");
+    $("pluginPageInfo").textContent=pluginTotal?`${offset+1}–${Math.min(offset+30,pluginTotal)} / ${pluginTotal}`:"0 / 0";
+    $("pluginPrev").disabled=offset===0;$("pluginNext").disabled=offset+30>=pluginTotal;
+  }catch{box.textContent=t("Panel is not reachable")}
+}
+$("pluginResults").onclick=async e=>{
+  const b=e.target.closest("[data-plugin]");if(!b)return;
+  b.disabled=true;
+  try{if(await post("plugin-install",{id:b.dataset.plugin}))b.textContent=t("Plugin installed.");else b.disabled=false}
+  catch{b.disabled=false}
+};
 $("createServer").onclick=()=>{installForm(false);show("installPage")};
 $("updateServer").onclick=()=>{installForm(true);show("installPage")};
 async function post(name,data={}){
@@ -254,8 +415,27 @@ $("install").onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(ne
   const creating=S.is_root&&!updating;
   if(await post(creating?"profile-create":"install",d)){e.target.reset();show(creating?"serversPage":"overview")}};
 $("addrForm").onsubmit=e=>{e.preventDefault();post("address",{address:$("addr").value})};
-$("serverList").onclick=e=>{const b=e.target.closest("[data-server]");if(!b)return;
+$("serverList").onclick=e=>{const action=e.target.closest("[data-server-action]");
+  if(action){const p=S.profiles.find(x=>x.id===action.dataset.id);if(!p)return;
+    dialogAction=action.dataset.serverAction;dialogId=p.id;
+    const renaming=dialogAction==="rename";
+    $("dialogTitle").textContent=t(renaming?"Rename":"Delete");
+    $("renameRow").style.display=renaming?"":"none";$("renameInput").required=renaming;$("renameInput").value=p.name;
+    $("deleteWarning").style.display=renaming?"none":"";
+    $("dialogSubmit").textContent=t(renaming?"Rename":"Delete");
+    $("serverDialog").showModal();return}
+  const b=e.target.closest("[data-server]");if(!b)return;
   if(b.dataset.server==="root")show("overview");else window.chrome.webview.postMessage("open:"+b.dataset.server+":"+lang)};
+let dialogAction="",dialogId="";
+$("dialogCancel").onclick=()=>$("serverDialog").close();
+$("serverDialogForm").onsubmit=async e=>{
+  e.preventDefault();const rename=dialogAction==="rename";
+  $("dialogSubmit").disabled=true;
+  try{
+    const ok=await post(rename?"server-rename":"server-delete",rename?{id:dialogId,name:$("renameInput").value}:{id:dialogId,confirmed:true});
+    if(ok)$("serverDialog").close();
+  }finally{$("dialogSubmit").disabled=false}
+};
 $("copy").onclick=async()=>{const value=S&&(S.address||("127.0.0.1:"+(S.game_port||25565)));if(!value)return;
   try{await navigator.clipboard.writeText(value);const b=$("copy");b.textContent=lang==="tr"?"Kopyalandı":"Copied";setTimeout(()=>b.textContent=t("Copy"),1500)}catch{alert(lang==="tr"?"Adres kopyalanamadı.":"Could not copy address.")}};
 function chart(h){
@@ -265,6 +445,10 @@ function chart(h){
   $("chart").innerHTML=s}
 function render(){
   const s=S, on=s.status==="online", up=s.uptime, ramP=Math.min(100,Math.round(s.used/s.ram*100));
+  const paperPlugins=s.type==="Paper";
+  $("pluginsNav").style.display="";
+  $("pluginNotice").style.display=paperPlugins?"none":"";
+  $("pluginNotice").textContent=t("This server uses Vanilla or Fabric. Plugins require Paper.");
   $("top").innerHTML=`<span class="${on?"green":"muted"}">●</span> ${t("Server")} ${esc(t(s.status))}`;
   $("serverTitle").textContent=s.profile_name;
   document.title=s.profile_name;
@@ -279,7 +463,7 @@ function render(){
   $("ram").textContent=ramP+"%";$("ramS").textContent=`${s.used.toFixed(1)} / ${s.ram.toFixed(1)} GB`;$("ramR").style.setProperty("--p",ramP);
   $("serversNav").style.display="";
   $("installNav").innerHTML="<i>＋</i>"+t("Install server");
-  if(s.is_root){const html=s.profiles.map(p=>`<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>${esc(p.name)}</h2><small>${esc(p.type||"Minecraft")} · ${esc(p.version||"")} · ${esc(p.game_port||"")}</small></div><button data-server="${esc(p.id)}">${t("Open server")}</button></div>`).join("");
+  if(s.is_root){const html=s.profiles.map(p=>`<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>${esc(p.name)}</h2><small>${esc(p.type||"Minecraft")} · ${esc(p.version||"")} · ${esc(p.game_port||"")}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-server="${esc(p.id)}">${t("Open server")}</button>${p.id==="root"?"":`<button data-server-action="rename" data-id="${esc(p.id)}">${t("Rename")}</button><button data-server-action="delete" data-id="${esc(p.id)}">${t("Delete")}</button>`}</div></div>`).join("");
     const content=html||`<small>${lang==="tr"?"Henüz sunucu oluşturulmadı.":"No servers created yet."}</small>`;
     if($("serverList").innerHTML!==content)$("serverList").innerHTML=content}
   $("displayAddress").textContent=t("Server IP")+": "+(s.address||("127.0.0.1:"+(s.game_port||25565)));
@@ -290,7 +474,7 @@ function render(){
   $("list").innerHTML=s.players.map(p=>`<p style="margin-top:14px">● ${esc(p)}${s.ops.includes(p)?"":`<button class="sm" data-op="${esc(p)}">${t("Make operator")}</button>`}</p>`).join("")||`<p class="muted" style="margin-top:14px">${t("Nobody is online")}</p>`;
   const log=$("log"), bottom=log.scrollHeight-log.scrollTop-log.clientHeight<40;
   log.textContent=s.logs.join("\n");if(bottom)log.scrollTop=log.scrollHeight;
-  if(!filled){fillProps();$("addr").value=s.address;const f=$("install");f.version.innerHTML=`<option>${esc(s.version)}</option>`;for(const k of ["version","ram"])f[k].value=s[k];f.type.value=s.type||"Vanilla";filled=true;
+  if(!filled){fillProps();$("addr").value=s.address;const f=$("install");f.version.innerHTML=`<option>${esc(s.version)}</option>`;for(const k of ["version","ram"])f[k].value=s[k];f.type.value=s.type||"Vanilla";updatePaperPrivacy();filled=true;
     if(s.is_root&&pageParams.get("page")==="installPage")installForm(false);loadVersions()}}
 async function refresh(){
   try{const r=await fetch("/api/state",{headers:{"X-Token":TOKEN}});if(r.status===403)return location.reload();S=await r.json();render()}

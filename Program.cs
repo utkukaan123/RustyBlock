@@ -21,7 +21,7 @@ using Microsoft.Web.WebView2.Core;
 [assembly: AssemblyTitle("RustyBlock Server Panel")]
 [assembly: AssemblyVersion("2.0.0.0")]
 
-static class Program
+static partial class Program
 {
     static int Port = 8765;
     const string Manifest = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
@@ -36,6 +36,9 @@ static class Program
     static readonly Dictionary<string, Process> Children = new Dictionary<string, Process>();
     static readonly Dictionary<string, EventWaitHandle> ChildStops = new Dictionary<string, EventWaitHandle>();
     static readonly Dictionary<string, EventWaitHandle> ChildReady = new Dictionary<string, EventWaitHandle>();
+    static readonly Dictionary<string, EventWaitHandle> ChildDelete = new Dictionary<string, EventWaitHandle>();
+    static readonly Dictionary<string, EventWaitHandle> ChildDeleteAccepted = new Dictionary<string, EventWaitHandle>();
+    static bool closingForDelete;
     static readonly string Token = Guid.NewGuid().ToString("N"); // başka web sitelerinin paneli kontrol etmesini engeller
     static readonly JavaScriptSerializer Json = new JavaScriptSerializer();
     static readonly object L = new object();
@@ -55,7 +58,6 @@ static class Program
     static double used;
     static Dictionary<string, object> cfg = new Dictionary<string, object>
         { { "version", "1.20.4" }, { "ram", 4 }, { "max_players", 20 }, { "java", 17 }, { "address", "" } };
-    static long byeAt; // sayfa kapanırken tarayıcının bildirdiği an (0 = bildirilmedi)
 
     // İş nesnesi uygulamanın alt süreçlerini birlikte kapatır.
     [StructLayout(LayoutKind.Sequential)]
@@ -128,6 +130,23 @@ static class Program
             Port = Convert.ToInt32(profile["panel_port"]); ProfileName = Convert.ToString(profile["name"]); IsRoot = false;
             var signal = EventWaitHandle.OpenExisting("Local\\RustyBlockStop_" + id.ToString("N"));
             Background(() => { signal.WaitOne(); Quit.Set(); });
+            var delete = EventWaitHandle.OpenExisting("Local\\RustyBlockDelete_" + id.ToString("N"));
+            var accepted = EventWaitHandle.OpenExisting("Local\\RustyBlockDeleteAccepted_" + id.ToString("N"));
+            Background(() =>
+            {
+                while (true)
+                {
+                    delete.WaitOne();
+                    lock (L)
+                    {
+                        if (status != "offline" || (proc != null && !proc.HasExited)) continue;
+                        closingForDelete = true;
+                        accepted.Set();
+                        Quit.Set();
+                        return;
+                    }
+                }
+            });
         }
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         var web = new HttpListener();
@@ -216,11 +235,46 @@ static class Program
                     System.Windows.Forms.MessageBox.Show(form, "Windows WebView2 Runtime gerekli.\n" + ex.Message, "RustyBlock"); form.Close();
                 }
             };
+            bool shutdownStarted = false, shutdownFinished = false;
             timer.Tick += (s, e) => { if (Quit.WaitOne(0)) form.Close(); };
-            form.FormClosing += (s, e) => Quit.Set();
+            form.FormClosing += async (s, e) =>
+            {
+                if (shutdownFinished) return;
+                e.Cancel = true;
+                if (shutdownStarted) return;
+                shutdownStarted = true;
+                timer.Stop();
+                Quit.Set();
+                using (var progress = new Form {
+                    Text = "RustyBlock", ClientSize = new System.Drawing.Size(380, 108),
+                    StartPosition = FormStartPosition.CenterScreen, FormBorderStyle = FormBorderStyle.FixedDialog,
+                    ControlBox = false, ShowInTaskbar = true
+                })
+                {
+                    var label = new Label {
+                        Text = "Sunucular kaydediliyor, kapanıyor...\nSaving servers, closing...",
+                        Left = 20, Top = 14, Width = 340, Height = 42
+                    };
+                    var bar = new ProgressBar {
+                        Left = 20, Top = 70, Width = 340, Height = 18,
+                        Style = ProgressBarStyle.Marquee, MarqueeAnimationSpeed = 30
+                    };
+                    progress.Controls.Add(label);
+                    progress.Controls.Add(bar);
+                    progress.Show();
+                    form.Hide();
+                    try { await System.Threading.Tasks.Task.Run(() => Shutdown()); }
+                    catch (Exception ex) { System.Windows.Forms.MessageBox.Show(progress, ex.Message, "RustyBlock"); }
+                    finally
+                    {
+                        shutdownFinished = true;
+                        progress.Close();
+                        form.Close();
+                    }
+                }
+            };
             timer.Start(); Application.Run(form);
         }
-        Shutdown();
     }
 
     static void Background(ThreadStart work)
@@ -410,7 +464,14 @@ static class Program
                 {
                     web.Headers[HttpRequestHeader.UserAgent] = "RustyBlock/2.0 (" + contact + ")";
                     var builds = Json.DeserializeObject(web.DownloadString("https://fill.papermc.io/v3/projects/paper/versions/" + version + "/builds"));
-                    var build = ((System.Collections.IEnumerable)builds).Cast<object>().FirstOrDefault(b => Convert.ToString(Get(b, "channel")) == "STABLE");
+                    var build = ((System.Collections.IEnumerable)builds).Cast<object>()
+                        .Where(b => {
+                            long number;
+                            return Convert.ToString(Get(b, "channel")) == "STABLE" &&
+                                long.TryParse(Convert.ToString(Get(b, "id")), out number) && number >= 0;
+                        })
+                        .OrderByDescending(b => Convert.ToInt64(Get(b, "id")))
+                        .FirstOrDefault();
                     var dl = Get(Get(build, "downloads"), "server:default");
                     if (dl == null) throw new Exception("No stable Paper build for this version");
                     web.DownloadFile(Convert.ToString(Get(dl, "url")), part);
@@ -534,6 +595,15 @@ static class Program
             {
                 try
                 {
+                    if (ProfileName != null && !IsRoot)
+                    {
+                        try
+                        {
+                            var profile = Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(Path.Combine(Base, "profile.json")));
+                            ProfileName = Convert.ToString(profile["name"]);
+                        }
+                        catch (Exception) { } // Dosya yeniden yazılıyor olabilir.
+                    }
                     if (proc != null && !proc.HasExited)
                     {
                         proc.Refresh();
@@ -595,8 +665,51 @@ static class Program
         if (Children.TryGetValue(id, out child) && !child.HasExited) return;
         if (!ChildStops.ContainsKey(id)) ChildStops[id] = new EventWaitHandle(false, EventResetMode.ManualReset, "Local\\RustyBlockStop_" + id);
         if (!ChildReady.ContainsKey(id)) ChildReady[id] = new EventWaitHandle(false, EventResetMode.ManualReset, "Local\\RustyBlockReady_" + id);
+        if (!ChildDelete.ContainsKey(id)) ChildDelete[id] = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\RustyBlockDelete_" + id);
+        if (!ChildDeleteAccepted.ContainsKey(id)) ChildDeleteAccepted[id] = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\RustyBlockDeleteAccepted_" + id);
         ChildReady[id].Reset();
         Children[id] = Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--profile " + id) { UseShellExecute = false });
+    }
+
+    static string ServerDirectory(string id)
+    {
+        Guid parsed;
+        if (!IsRoot || !Guid.TryParseExact(id, "N", out parsed)) throw new Exception("Invalid server.");
+        var dir = Path.Combine(AppRoot, "profiles", parsed.ToString("N"));
+        if (!File.Exists(Path.Combine(dir, "profile.json"))) throw new Exception("Server not found.");
+        return dir;
+    }
+
+    static void RenameServer(string id, string name)
+    {
+        var dir = ServerDirectory(id);
+        name = name.Trim();
+        if (name.Length < 1 || name.Length > 48) throw new Exception("Server name must be 1-48 characters.");
+        if (Profiles().Any(p => Convert.ToString(Get(p, "id")) != id &&
+            string.Equals(Convert.ToString(Get(p, "name")), name, StringComparison.OrdinalIgnoreCase)))
+            throw new Exception("This server name is already used.");
+        var file = Path.Combine(dir, "profile.json");
+        var profile = Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(file));
+        profile["name"] = name;
+        File.WriteAllText(file, Json.Serialize(profile));
+    }
+
+    static void DeleteServer(string id, bool confirmed)
+    {
+        var dir = ServerDirectory(id);
+        if (!confirmed) throw new Exception("Deletion must be confirmed.");
+        OpenProfile(id);
+        if (!ChildReady[id].WaitOne(15000)) throw new Exception("Server panel could not be started.");
+        ChildDeleteAccepted[id].Reset();
+        ChildDelete[id].Set();
+        if (!ChildDeleteAccepted[id].WaitOne(5000)) throw new Exception("Stop the server before deleting it.");
+        if (!Children[id].WaitForExit(20000)) throw new Exception("Server panel did not close.");
+        Directory.Delete(dir, true);
+        Children[id].Dispose(); Children.Remove(id);
+        ChildStops[id].Dispose(); ChildStops.Remove(id);
+        ChildReady[id].Dispose(); ChildReady.Remove(id);
+        ChildDelete[id].Dispose(); ChildDelete.Remove(id);
+        ChildDeleteAccepted[id].Dispose(); ChildDeleteAccepted.Remove(id);
     }
 
     static void CreateProfile(Dictionary<string, object> data)
@@ -651,7 +764,10 @@ static class Program
     {
         lock (L)
         {
+            if (closingForDelete) throw new Exception("Server is closing.");
             if (name == "quit") Quit.Set();
+            else if (name == "server-rename") RenameServer(Convert.ToString(Get(data, "id")), Convert.ToString(Get(data, "name")));
+            else if (name == "server-delete") DeleteServer(Convert.ToString(Get(data, "id")), true.Equals(Get(data, "confirmed")));
             else if (name == "profile-create") CreateProfile(data);
             else if (name == "profile-open") OpenProfile(Convert.ToString(Get(data, "id")));
             else if (name == "address")
@@ -668,6 +784,10 @@ static class Program
             else if (name == "command") Send(Convert.ToString(Get(data, "command")));
             else if (name == "stop") { Send("stop"); status = "stopping"; }
             else if (status != "offline") throw new Exception("Stop the server or wait for the current task first");
+            else if (name == "plugin-delete") DeleteInstalledPlugin(Convert.ToString(Get(data, "jar")), true.Equals(Get(data, "confirmed")));
+            else if (name == "plugin-config-save") SavePluginConfig(Convert.ToString(Get(data, "folder")),
+                Convert.ToString(Get(data, "file")), Convert.ToString(Get(data, "content")));
+            else if (name == "plugin-install") InstallPlugin(Convert.ToString(Get(data, "id")));
             else if (name == "start") Start();
             else if (name == "settings")
             {
@@ -746,18 +866,27 @@ static class Program
             var path = req.Url.AbsolutePath;
             var home = req.HttpMethod == "GET" && path == "/";
             var local = req.UserHostName == "localhost:" + Port;
-            if (local && path != "/api/bye") Interlocked.Exchange(ref byeAt, 0);
-            if (local && req.HttpMethod == "POST" && path == "/api/bye" && req.QueryString["t"] == Token)
-            {
-                Interlocked.Exchange(ref byeAt, DateTime.UtcNow.Ticks);
-                Reply(c, 200, "{}");
-            }
-            else if (!local || (!home && req.Headers["X-Token"] != Token))
+            if (!local || (!home && req.Headers["X-Token"] != Token))
                 Reply(c, 403, "{\"error\":\"Forbidden. Reload the page.\"}");
             else if (home)
                 using (var page = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("index.html")))
                     Reply(c, 200, page.ReadToEnd().Replace("__TOKEN__", Token).Replace("__LOGO__", LogoData()), "text/html");
             else if (req.HttpMethod == "GET" && path == "/api/state") Reply(c, 200, State());
+            else if (req.HttpMethod == "GET" && path == "/api/plugin-files")
+            {
+                try { Reply(c, 200, InstalledPlugins()); }
+                catch (Exception e) { Reply(c, 400, Json.Serialize(new { error = e.Message })); }
+            }
+            else if (req.HttpMethod == "GET" && path == "/api/plugin-config")
+            {
+                try { Reply(c, 200, Json.Serialize(new { content = File.ReadAllText(PluginConfigFile(req.QueryString["folder"], req.QueryString["file"])) })); }
+                catch (Exception e) { Reply(c, 400, Json.Serialize(new { error = e.Message })); }
+            }
+            else if (req.HttpMethod == "GET" && path == "/api/plugins")
+            {
+                try { Reply(c, 200, SearchPlugins(req.QueryString["q"] ?? "", req.QueryString["offset"] ?? "0", req.QueryString["sort"] ?? "relevance")); }
+                catch (Exception e) { Reply(c, 400, Json.Serialize(new { error = e.Message })); }
+            }
             else if (req.HttpMethod == "GET" && path == "/api/versions")
             {
                 try { Reply(c, 200, Versions()); }
