@@ -19,7 +19,7 @@ using Microsoft.Web.WebView2.Core;
 
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2")]
 [assembly: AssemblyTitle("RustyBlock Server Panel")]
-[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
 
 static partial class Program
 {
@@ -27,7 +27,7 @@ static partial class Program
     const string Manifest = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
     static string Url { get { return "http://localhost:" + Port + "/"; } }
     static readonly string AppRoot = AppDomain.CurrentDomain.BaseDirectory;
-    static string Base = AppRoot, ProfileName = "Ana sunucu";
+    static string Base = AppRoot, ProfileName = "Ana sunucu", ProfileId = "root";
     static bool IsRoot = true;
     static string Dir { get { return Path.Combine(Base, "server"); } }
     static string Jar { get { return Path.Combine(Dir, ServerType == "Fabric" ? "fabric-server-launch.jar" : "server.jar"); } }
@@ -124,6 +124,7 @@ static partial class Program
             Guid id;
             if (!Guid.TryParseExact(args[1], "N", out id)) return;
             Base = Path.Combine(AppRoot, "profiles", id.ToString("N"));
+            ProfileId = id.ToString("N");
             var file = Path.Combine(Base, "profile.json");
             if (!File.Exists(file)) return;
             var profile = Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(file));
@@ -630,7 +631,8 @@ static partial class Program
         var result = new List<object> { new Dictionary<string, object> {
             { "id", "root" }, { "name", ProfileName }, { "panel_port", 8765 },
             { "game_port", cfg.ContainsKey("game_port") ? cfg["game_port"] : 25565 },
-            { "version", cfg["version"] }, { "type", ServerType } } };
+            { "version", cfg["version"] }, { "type", ServerType },
+            { "description", cfg.ContainsKey("description") ? cfg["description"] : "" } } };
         var root = Path.Combine(AppRoot, "profiles");
         if (Directory.Exists(root)) foreach (var dir in Directory.GetDirectories(root))
         {
@@ -646,6 +648,7 @@ static partial class Program
                     foreach (var key in new[] { "version", "type", "game_port" })
                         if (saved.ContainsKey(key)) entry[key] = saved[key];
                 }
+                if (!entry.ContainsKey("description")) entry["description"] = "";
                 result.Add(entry);
             }
             catch { }
@@ -691,6 +694,24 @@ static partial class Program
         var file = Path.Combine(dir, "profile.json");
         var profile = Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(file));
         profile["name"] = name;
+        File.WriteAllText(file, Json.Serialize(profile));
+    }
+
+    static void SetServerDescription(string id, string description)
+    {
+        description = (description ?? "").Trim();
+        if (description.Length > 120) throw new Exception("Description must be 120 characters or fewer.");
+        if (description.Any(char.IsControl)) throw new Exception("Description cannot contain control characters.");
+        if (id == "root" && IsRoot)
+        {
+            cfg["description"] = description;
+            File.WriteAllText(CfgFile, Json.Serialize(cfg));
+            return;
+        }
+        var dir = !IsRoot && id == ProfileId ? Base : ServerDirectory(id);
+        var file = Path.Combine(dir, "profile.json");
+        var profile = Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(file));
+        profile["description"] = description;
         File.WriteAllText(file, Json.Serialize(profile));
     }
 
@@ -741,7 +762,7 @@ static partial class Program
         if (port > 65535) throw new Exception("Profil sınırına ulaşıldı.");
         var id = Guid.NewGuid().ToString("N");
         var dir = Path.Combine(AppRoot, "profiles", id); Directory.CreateDirectory(dir);
-        File.WriteAllText(Path.Combine(dir, "profile.json"), Json.Serialize(new { id, name, panel_port = port, game_port = gamePort,
+        File.WriteAllText(Path.Combine(dir, "profile.json"), Json.Serialize(new { id, name, description = "", panel_port = port, game_port = gamePort,
             version = Get(data, "version"), type = Get(data, "type") }));
         File.WriteAllText(Path.Combine(dir, "config.json"), Json.Serialize(new { game_port = gamePort, pending_install = data }));
         OpenProfile(id);
@@ -767,6 +788,7 @@ static partial class Program
             if (closingForDelete) throw new Exception("Server is closing.");
             if (name == "quit") Quit.Set();
             else if (name == "server-rename") RenameServer(Convert.ToString(Get(data, "id")), Convert.ToString(Get(data, "name")));
+            else if (name == "server-description") SetServerDescription(Convert.ToString(Get(data, "id")), Convert.ToString(Get(data, "description")));
             else if (name == "server-delete") DeleteServer(Convert.ToString(Get(data, "id")), true.Equals(Get(data, "confirmed")));
             else if (name == "profile-create") CreateProfile(data);
             else if (name == "profile-open") OpenProfile(Convert.ToString(Get(data, "id")));
@@ -815,6 +837,33 @@ static partial class Program
                 File.WriteAllText(CfgFile, Json.Serialize(cfg));
                 message = "Settings saved. They apply the next time the server starts.";
             }
+            else if (name == "server-icon")
+            {
+                if (!File.Exists(Jar)) throw new Exception("Install the server first");
+                var encoded = Convert.ToString(Get(data, "image"));
+                if (string.IsNullOrEmpty(encoded) || encoded.Length > 350000) throw new Exception("Server icon must be a PNG file under 256 KB.");
+                byte[] bytes;
+                try { bytes = Convert.FromBase64String(encoded); }
+                catch (FormatException) { throw new Exception("Invalid PNG image."); }
+                if (bytes.Length < 8 || bytes.Length > 262144 || bytes[0] != 137 || bytes[1] != 80 || bytes[2] != 78 || bytes[3] != 71 || bytes[4] != 13 || bytes[5] != 10 || bytes[6] != 26 || bytes[7] != 10)
+                    throw new Exception("Server icon must be a PNG file under 256 KB.");
+                using (var stream = new MemoryStream(bytes))
+                using (var image = System.Drawing.Image.FromStream(stream))
+                    if (image.Width != 64 || image.Height != 64 || image.RawFormat.Guid != System.Drawing.Imaging.ImageFormat.Png.Guid)
+                        throw new Exception("Server icon must be exactly 64×64 pixels in PNG format.");
+                var iconPath = Path.Combine(Dir, "server-icon.png");
+                var tempPath = iconPath + ".tmp";
+                File.WriteAllBytes(tempPath, bytes);
+                if (File.Exists(iconPath)) File.Replace(tempPath, iconPath, null); else File.Move(tempPath, iconPath);
+                message = "Server icon saved. It applies the next time the server starts.";
+            }
+            else if (name == "server-icon-remove")
+            {
+                if (!File.Exists(Jar)) throw new Exception("Install the server first");
+                var iconPath = Path.Combine(Dir, "server-icon.png");
+                if (File.Exists(iconPath)) File.Delete(iconPath);
+                message = "Server icon removed. It applies the next time the server starts.";
+            }
             else if (name == "install")
             {
                 if (!true.Equals(Get(data, "eula"))) throw new Exception("You must accept the Minecraft EULA");
@@ -840,6 +889,15 @@ static partial class Program
             var state = new Dictionary<string, object>(cfg);
             state["profiles"] = IsRoot ? Profiles().Where(p => Convert.ToString(Get(p, "id")) != "root" || File.Exists(Jar) || status == "installing").ToArray() : new object[0];
             state["is_root"] = IsRoot; state["profile_name"] = ProfileName;
+            state["profile_id"] = ProfileId;
+            if (!IsRoot)
+            {
+                var profileFile = Path.Combine(Base, "profile.json");
+                if (File.Exists(profileFile))
+                    try { state["description"] = Get(Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(profileFile)), "description") ?? ""; }
+                    catch { state["description"] = ""; }
+            }
+            state["has_server_icon"] = File.Exists(Path.Combine(Dir, "server-icon.png"));
             state["status"] = status; state["message"] = message; state["installed"] = File.Exists(Jar);
             state["uptime"] = status == "online" || status == "stopping" ? (int)(DateTime.UtcNow - started).TotalSeconds : 0;
             state["players"] = players.ToArray(); state["events"] = events; state["logs"] = logs;
@@ -853,6 +911,15 @@ static partial class Program
         var raw = Encoding.UTF8.GetBytes(body);
         c.Response.StatusCode = code;
         c.Response.ContentType = type + "; charset=utf-8";
+        c.Response.ContentLength64 = raw.Length;
+        c.Response.OutputStream.Write(raw, 0, raw.Length);
+        c.Response.Close();
+    }
+
+    static void ReplyBytes(HttpListenerContext c, int code, byte[] raw, string type)
+    {
+        c.Response.StatusCode = code;
+        c.Response.ContentType = type;
         c.Response.ContentLength64 = raw.Length;
         c.Response.OutputStream.Write(raw, 0, raw.Length);
         c.Response.Close();
@@ -872,6 +939,12 @@ static partial class Program
                 using (var page = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("index.html")))
                     Reply(c, 200, page.ReadToEnd().Replace("__TOKEN__", Token).Replace("__LOGO__", LogoData()), "text/html");
             else if (req.HttpMethod == "GET" && path == "/api/state") Reply(c, 200, State());
+            else if (req.HttpMethod == "GET" && path == "/api/server-icon")
+            {
+                var iconPath = Path.Combine(Dir, "server-icon.png");
+                if (File.Exists(iconPath)) ReplyBytes(c, 200, File.ReadAllBytes(iconPath), "image/png");
+                else Reply(c, 404, "{\"error\":\"Server icon not found.\"}");
+            }
             else if (req.HttpMethod == "GET" && path == "/api/plugin-files")
             {
                 try { Reply(c, 200, InstalledPlugins()); }
@@ -929,3 +1002,4 @@ static partial class Program
         catch (Exception) { }
     }
 }
+
