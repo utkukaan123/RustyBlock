@@ -124,6 +124,17 @@ nav a:hover{background:#1b2422} .profile-card{margin-bottom:30px}
     <label class="option-row"><span><b>View distance</b><small>Number of chunks sent to players.</small></span><input name="view_distance" type="number" min="2" max="32" required></label>
     <label class="option-row"><span><b>PvP</b><small>Allow players to damage each other.</small></span><input type="checkbox" name="pvp"></label>
     <label class="option-row"><span><b>Cracked mode (online-mode off)</b><small data-i="crackedWarn" style="line-height:1.6">Players without a purchased account can join. Switching this changes player identities.</small></span><input type="checkbox" name="cracked"></label>
+    <div class="option-row" style="align-items:flex-start;flex-wrap:wrap"><span><b>Server description</b><small>Shown below this server in the server list.</small></span>
+      <div style="display:grid;gap:8px;width:min(100%,480px)"><textarea id="serverDescriptionInput" maxlength="120" rows="3" style="width:100%;resize:vertical;background:#101315;border:1px solid #2b3136;color:#eef1f3;border-radius:8px;padding:10px"></textarea><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button id="saveServerDescription" type="button">Save description</button><small id="serverDescriptionMessage"></small></div></div>
+    </div>
+    <div class="option-row" style="align-items:flex-start"><span><b>Server icon</b><small>Choose a 64×64 PNG image (maximum 256 KB). Changes apply the next time the server starts.</small></span>
+      <div style="display:grid;gap:10px;justify-items:start">
+        <img id="serverIconPreview" alt="Server icon preview" style="display:none;width:64px;height:64px;image-rendering:pixelated;border:1px solid #3b4147;border-radius:6px">
+        <small id="serverIconStatus">No custom icon.</small>
+        <input id="serverIconFile" type="file" accept=".png,image/png">
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="serverIconSave" type="button" disabled>Save icon</button><button id="serverIconRemove" type="button" disabled>Remove icon</button></div>
+      </div>
+    </div>
     <div class="panel-actions"><button id="propsSave">Save settings</button></div>
   </form><div id="msg4" class="muted"></div>
   <p style="margin-top:28px"><button type="button" id="updateServer">Update current server</button></p>
@@ -168,7 +179,7 @@ nav a:hover{background:#1b2422} .profile-card{margin-bottom:30px}
 <dialog id="serverDialog" class="card" style="color:inherit;max-width:440px">
   <form id="serverDialogForm">
     <h2 id="dialogTitle"></h2>
-    <label id="renameRow">Server name<input id="renameInput" maxlength="48"></label>
+    <label id="renameRow">Server name<input id="renameInput" maxlength="120"></label>
     <p id="deleteWarning">All files, including the world, will be permanently deleted.</p>
     <div style="display:flex;gap:12px;margin-top:18px">
       <button id="dialogSubmit" type="submit"></button>
@@ -195,7 +206,7 @@ nav a:hover{background:#1b2422} .profile-card{margin-bottom:30px}
 <script>
 const TOKEN="__TOKEN__", $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-let S, filled=false, listed=false;
+let S, filled=false, listed=false, serverIconData=null, serverIconObjectUrl="";
 let lang="en";try{lang=localStorage.getItem("lang")}catch{}
 const pageParams=new URLSearchParams(location.search);
 if(["tr","en"].includes(pageParams.get("lang")))lang=pageParams.get("lang");
@@ -222,6 +233,7 @@ const D=new Map(Object.entries({
 "No plugin JAR found.":"Eklenti JAR dosyası bulunamadı.","Plugin file already exists.":"Eklenti dosyası zaten var.",
 "Your email or URL is sent to the PaperMC API as contact information in the User-Agent.":"E-posta adresin veya URL, User-Agent içinde iletişim bilgisi olarak PaperMC API’sine gönderilir.",
 "Rename":"Yeniden adlandır","Delete":"Sil","Cancel":"Vazgeç",
+"Server description":"Sunucu açıklaması","Shown below this server in the server list.":"Sunucu listesinde bu sunucunun altında gösterilir.","Save description":"Açıklamayı kaydet","Description saved.":"Açıklama kaydedildi.","Description":"Açıklama","No description":"Açıklama eklenmedi","Description must be 120 characters or fewer.":"Açıklama en fazla 120 karakter olabilir.","Description cannot contain control characters.":"Açıklamada kontrol karakterleri bulunamaz.",
 "All files, including the world, will be permanently deleted.":"Dünya dahil tüm dosyalar kalıcı olarak silinecek.",
 "Server name must be 1-48 characters.":"Sunucu adı 1–48 karakter olmalı.",
 "This server name is already used.":"Bu sunucu adı zaten kullanılıyor.",
@@ -238,6 +250,7 @@ const D=new Map(Object.entries({
 "Save":"Kaydet","Copy":"Kopyala","Resource Usage":"Kaynak Kullanımı","Real-time server performance":"Anlık sunucu performansı","RAM usage, last 6 minutes":"RAM kullanımı, son 6 dakika",
 "Recent Activity":"Son Etkinlik","Latest server events":"Son sunucu olayları","Operators":"Operatörler","The server must be running to change operators.":"Operatörleri değiştirmek için sunucu çalışıyor olmalı.",
 "Make operator":"Operatör yap","Remove operator":"Operatörlüğü kaldır","Online players":"Çevrimiçi oyuncular","Server settings":"Sunucu ayarları",
+"Server icon":"Sunucu simgesi","Choose a 64×64 PNG image (maximum 256 KB). Changes apply the next time the server starts.":"64×64 PNG görsel seç (en fazla 256 KB). Değişiklik sunucu bir sonraki açılışında uygulanır.","Server icon preview":"Sunucu simgesi önizlemesi","No custom icon.":"Özel simge yok.","Current server icon":"Mevcut sunucu simgesi","Selected image":"Seçilen görsel","Choose a PNG image first.":"Önce PNG görseli seç.","The image must be exactly 64×64 pixels.":"Görsel tam olarak 64×64 piksel olmalı.","Choose a PNG image under 256 KB.":"256 KB'dan küçük PNG görseli seç.","Save icon":"Simgeyi kaydet","Remove icon":"Simgeyi kaldır","Server icon saved. It applies the next time the server starts.":"Sunucu simgesi kaydedildi. Sunucu bir sonraki açılışında uygulanır.","Server icon removed. It applies the next time the server starts.":"Sunucu simgesi kaldırıldı. Sunucu bir sonraki açılışında uygulanır.","Server icon must be a PNG file under 256 KB.":"Sunucu simgesi 256 KB'dan küçük PNG dosyası olmalı.","Invalid PNG image.":"PNG görseli geçersiz.","Server icon must be exactly 64×64 pixels in PNG format.":"Sunucu simgesi PNG biçiminde tam 64×64 piksel olmalı.","Server icon not found.":"Sunucu simgesi bulunamadı.",
 "Stop the server first. Changes apply the next time it starts.":"Önce sunucuyu durdur. Değişiklikler sunucu bir sonraki açılışında geçerli olur.",
 "Max players":"Maksimum oyuncu","Game mode":"Oyun modu","survival":"hayatta kalma","creative":"yaratıcı","adventure":"macera","spectator":"izleyici",
 "Every player joins in this mode.":"Her oyuncu bu modda katılır.","Cracked mode (online-mode off)":"Cracked mod (online-mode kapalı)","Save settings":"Ayarları kaydet",
@@ -405,12 +418,60 @@ async function post(name,data={}){
 $("power").onclick=()=>{if(!S.installed){installForm(!S.is_root);show("installPage")}else post(S.status==="offline"?"start":"stop")};
 $("cmdForm").onsubmit=e=>{e.preventDefault();if($("cmd").value)post("command",{command:$("cmd").value});$("cmd").value=""};
 $("props").onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.cracked=!!d.cracked;d.pvp=!!d.pvp;post("settings",d)};
+function updateServerIconControls(){
+  const ready=!!S&&S.installed&&S.status==="offline";
+  $("serverIconSave").disabled=!ready||!serverIconData;
+  $("serverIconRemove").disabled=!ready||(!S?.has_server_icon&&!serverIconData);
+  if(!serverIconData)$("serverIconStatus").textContent=t(S?.has_server_icon?"Current server icon":"No custom icon.");
+}
+async function loadServerIcon(){
+  if(!S?.has_server_icon||serverIconData){$("serverIconPreview").style.display=serverIconData?"block":"none";updateServerIconControls();return}
+  try{
+    const r=await fetch("/api/server-icon",{headers:{"X-Token":TOKEN}});if(!r.ok)throw 0;
+    const blob=await r.blob();if(serverIconObjectUrl)URL.revokeObjectURL(serverIconObjectUrl);
+    serverIconObjectUrl=URL.createObjectURL(blob);$("serverIconPreview").src=serverIconObjectUrl;$("serverIconPreview").style.display="block";
+  }catch{$("serverIconPreview").style.display="none"}
+  updateServerIconControls();
+}
+$("serverIconFile").onchange=async e=>{
+  serverIconData=null;const file=e.target.files[0];
+  if(!file){await loadServerIcon();return}
+  if(file.size>262144||(!file.type.includes("png")&&!file.name.toLowerCase().endsWith(".png"))){alert(t("Choose a PNG image under 256 KB."));e.target.value="";await loadServerIcon();return}
+  try{
+    const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)});
+    const image=new Image();image.src=dataUrl;await image.decode();
+    if(image.width!==64||image.height!==64)throw new Error("The image must be exactly 64×64 pixels.");
+    serverIconData=String(dataUrl).split(",")[1];$("serverIconPreview").src=dataUrl;$("serverIconPreview").style.display="block";
+    $("serverIconStatus").textContent=t("Selected image");
+  }catch(error){alert(t(error.message||"Invalid PNG image."));e.target.value="";await loadServerIcon();return}
+  updateServerIconControls();
+};
+$("serverIconSave").onclick=async()=>{
+  if(!serverIconData){alert(t("Choose a PNG image first."));return}
+  if(await post("server-icon",{image:serverIconData})){
+    serverIconData=null;S.has_server_icon=true;$("serverIconFile").value="";await loadServerIcon();
+  }
+};
+$("serverIconRemove").onclick=async()=>{
+  if(await post("server-icon-remove")){
+    serverIconData=null;S.has_server_icon=false;$("serverIconFile").value="";$("serverIconPreview").style.display="none";
+    if(serverIconObjectUrl){URL.revokeObjectURL(serverIconObjectUrl);serverIconObjectUrl=""}
+    updateServerIconControls();
+  }
+};
 $("opForm").onsubmit=e=>{e.preventDefault();post("op",{name:$("opName").value});$("opName").value=""};
 $("deopBtn").onclick=()=>{post("deop",{name:$("opName").value});$("opName").value=""};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-op],[data-deop]");if(!b)return;
   b.dataset.op?post("op",{name:b.dataset.op}):post("deop",{name:b.dataset.deop})});
 function fillProps(){const q=$("props");q.max_players.value=S.max_players;q.gamemode.value=S.gamemode;q.cracked.checked=S.cracked;
-  q.difficulty.value=S.difficulty||"normal";q.view_distance.value=S.view_distance||10;q.pvp.checked=S.pvp!==false}
+  q.difficulty.value=S.difficulty||"normal";q.view_distance.value=S.view_distance||10;q.pvp.checked=S.pvp!==false;
+  $("serverDescriptionInput").value=S.description||"";$("serverDescriptionMessage").textContent="";loadServerIcon()}
+$("saveServerDescription").onclick=async()=>{
+  const button=$("saveServerDescription"),description=$("serverDescriptionInput").value;
+  button.disabled=true;$("serverDescriptionMessage").textContent="";
+  try{if(await post("server-description",{id:S.profile_id||"root",description})){S.description=description;$("serverDescriptionMessage").textContent=t("Description saved.")}}
+  finally{button.disabled=false}
+};
 $("install").onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.eula=!!d.eula;
   const creating=S.is_root&&!updating;
   if(await post(creating?"profile-create":"install",d)){e.target.reset();show(creating?"serversPage":"overview")}};
@@ -420,7 +481,8 @@ $("serverList").onclick=e=>{const action=e.target.closest("[data-server-action]"
     dialogAction=action.dataset.serverAction;dialogId=p.id;
     const renaming=dialogAction==="rename";
     $("dialogTitle").textContent=t(renaming?"Rename":"Delete");
-    $("renameRow").style.display=renaming?"":"none";$("renameInput").required=renaming;$("renameInput").value=p.name;
+    $("renameRow").style.display=renaming?"":"none";$("renameRow").firstChild.nodeValue=t("Server name");
+    $("renameInput").required=renaming;$("renameInput").maxLength=48;$("renameInput").value=p.name;
     $("deleteWarning").style.display=renaming?"none":"";
     $("dialogSubmit").textContent=t(renaming?"Rename":"Delete");
     $("serverDialog").showModal();return}
@@ -463,13 +525,14 @@ function render(){
   $("ram").textContent=ramP+"%";$("ramS").textContent=`${s.used.toFixed(1)} / ${s.ram.toFixed(1)} GB`;$("ramR").style.setProperty("--p",ramP);
   $("serversNav").style.display="";
   $("installNav").innerHTML="<i>＋</i>"+t("Install server");
-  if(s.is_root){const html=s.profiles.map(p=>`<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>${esc(p.name)}</h2><small>${esc(p.type||"Minecraft")} · ${esc(p.version||"")} · ${esc(p.game_port||"")}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-server="${esc(p.id)}">${t("Open server")}</button>${p.id==="root"?"":`<button data-server-action="rename" data-id="${esc(p.id)}">${t("Rename")}</button><button data-server-action="delete" data-id="${esc(p.id)}">${t("Delete")}</button>`}</div></div>`).join("");
+  if(s.is_root){const html=s.profiles.map(p=>`<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="min-width:220px;flex:1"><h2>${esc(p.name)}</h2><small>${esc(p.description||t("No description"))}</small><br><small>${esc(p.type||"Minecraft")} · ${esc(p.version||"")} · ${esc(p.game_port||"")}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-server="${esc(p.id)}">${t("Open server")}</button>${p.id==="root"?"":`<button data-server-action="rename" data-id="${esc(p.id)}">${t("Rename")}</button><button data-server-action="delete" data-id="${esc(p.id)}">${t("Delete")}</button>`}</div></div>`).join("");
     const content=html||`<small>${lang==="tr"?"Henüz sunucu oluşturulmadı.":"No servers created yet."}</small>`;
     if($("serverList").innerHTML!==content)$("serverList").innerHTML=content}
   $("displayAddress").textContent=t("Server IP")+": "+(s.address||("127.0.0.1:"+(s.game_port||25565)));
   chart(s.history);
   $("events").innerHTML=s.events.map(e=>`<div class="ev"><i class="dot"></i><small>${e.time}</small><div>${esc(t(e.title))}<br><small>${esc(t(e.detail))}</small></div><small class="green">${esc(t(e.tag))}</small></div>`).join("")||`<p class="muted" style="margin-top:24px">${t("No events yet")}</p>`;
   $("propsSave").disabled=s.status!=="offline";
+  updateServerIconControls();
   $("ops").innerHTML=s.ops.map(n=>`<p style="margin-top:12px">★ ${esc(n)}<button class="sm" data-deop="${esc(n)}">${t("Remove")}</button></p>`).join("")||`<p class="muted">${t("No operators yet")}</p>`;
   $("list").innerHTML=s.players.map(p=>`<p style="margin-top:14px">● ${esc(p)}${s.ops.includes(p)?"":`<button class="sm" data-op="${esc(p)}">${t("Make operator")}</button>`}</p>`).join("")||`<p class="muted" style="margin-top:14px">${t("Nobody is online")}</p>`;
   const log=$("log"), bottom=log.scrollHeight-log.scrollTop-log.clientHeight<40;
@@ -483,3 +546,4 @@ applyStatic();
 if(["serversPage","installPage"].includes(pageParams.get("page")))show(pageParams.get("page"));
 refresh();setInterval(refresh,2000);
 </script></body></html>
+
