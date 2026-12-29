@@ -10,6 +10,8 @@ RustyBlock, Minecraft sunucusu oluşturmayı ve yönetmeyi kolaylaştıran bir W
 - Birden fazla sunucuyu ayrı ayrı yönetme
 - Sunucuları adlandırma, yeniden adlandırma ve silme
 - Oyuncu sayısı, oyun modu ve diğer sunucu ayarlarını düzenleme
+- Sunucu açıklamalarını Ayarlar bölümünden düzenleme
+- 64×64 PNG sunucu simgesi seçme, değiştirme ve kaldırma
 - Canlı sunucu konsolu ve oyuncu yönetimi
 - CPU ve RAM kullanımını görüntüleme
 - Modrinth plugin kataloğunda arama, sıralama ve gezinme
@@ -60,6 +62,8 @@ RustyBlock is a Windows app for creating and managing Minecraft servers. Run sev
 - Manage multiple servers independently
 - Name, rename and delete servers
 - Adjust player limits, game mode and other server settings
+- Edit server descriptions from Settings
+- Choose, replace and remove 64×64 PNG server icons
 - Live server console and player management
 - View CPU and RAM usage
 - Browse, search and sort the Modrinth plugin catalogue
